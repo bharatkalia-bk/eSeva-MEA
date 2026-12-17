@@ -75,6 +75,21 @@ describe('captcha', () => {
     // Audio text is gone once the captcha is used
     expect((await web.post(`/api/v1/auth/captcha/${cap.captchaId}/audio`)).status).toBe(400);
   });
+
+  it('accepts the right answer to the sum and reads it aloud in words', async () => {
+    const { createHash } = await import('node:crypto');
+    const web = client(app);
+    const cap = (await web.post('/api/v1/auth/captcha')).body;
+    const row = await prisma.captcha.findUniqueOrThrow({ where: { id: cap.captchaId } });
+    const answer = Array.from({ length: 100 }, (_, n) => String(n)).find((n) => createHash('sha256').update(n).digest('hex') === row.answerHash);
+    expect(answer).toBeDefined();
+    const audio = (await web.post(`/api/v1/auth/captcha/${cap.captchaId}/audio`)).body;
+    expect(audio.text).toMatch(/^What is \d+ (plus|minus|times|divided by) \d+\?$/);
+    // Correct captcha → the request gets past the captcha to the (wrong) credentials check
+    const res = await web.post('/api/v1/auth/login', { email: 'nobody@example.test', password: 'x', captchaId: cap.captchaId, captchaAnswer: ` 0${answer} ` });
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe('BAD_CREDENTIALS');
+  });
 });
 
 describe('audit log is insert-only [BR-S4-01]', () => {

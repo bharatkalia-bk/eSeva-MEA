@@ -76,8 +76,8 @@
   flex-wrap: wrap;
 }
 .captchaImg {
-  width: 164px;
-  height: 60px;
+  width: 244px;
+  height: 68px;
   border: 1px solid var(--grey-02);
   border-radius: var(--r-ctrl);
   background: #fff;
@@ -111,9 +111,9 @@
   cursor: pointer;
 }
 .captchaInput {
-  max-width: 220px;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  max-width: 160px;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 /* OTP */

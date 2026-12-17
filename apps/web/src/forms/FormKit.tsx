@@ -126,17 +126,17 @@ export const Captcha = forwardRef<CaptchaHandle, { value: string; onChange: (ans
   const speak = async () => {
     if (!cap) return;
     if (!('speechSynthesis' in window)) {
-      setStatus('Audio is not supported in this browser. Use “Get a new captcha” for an easier image.');
+      setStatus('Audio is not supported in this browser. Use “Get a new captcha” for a different sum.');
       return;
     }
     try {
-      const { characters } = await post<{ characters: string[] }>(`/auth/captcha/${cap.captchaId}/audio`);
-      const u = new SpeechSynthesisUtterance(characters.map((ch) => (/\d/.test(ch) ? ch : ch.toUpperCase())).join(', '));
-      u.rate = 0.7;
+      const { text } = await post<{ text: string }>(`/auth/captcha/${cap.captchaId}/audio`);
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.8;
       u.lang = 'en-IN';
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
-      setStatus('Playing the captcha characters.');
+      setStatus('Playing the sum. Type the answer as a number.');
     } catch {
       setStatus('Audio is no longer available for this captcha. Get a new one and try again.');
     }
@@ -146,7 +146,7 @@ export const Captcha = forwardRef<CaptchaHandle, { value: string; onChange: (ans
     <div className={styles.captcha}>
       <div className={styles.captchaRow}>
         <div className={styles.captchaImg}>
-          {cap ? <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(cap.svg)}`} alt="Captcha image with 5 letters and numbers" width={160} height={56} /> : <span>Loading…</span>}
+          {cap ? <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(cap.svg)}`} alt="Captcha image: an arithmetic sum to solve. Use Audio captcha to hear it." width={240} height={64} /> : <span>Loading…</span>}
         </div>
         <button type="button" className={styles.iconBtn} onClick={() => void refresh()} aria-label="Get a new captcha">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -157,13 +157,13 @@ export const Captcha = forwardRef<CaptchaHandle, { value: string; onChange: (ans
           Audio captcha
         </button>
       </div>
-      <FormField label="Enter the characters shown in the image" required error={error || loadError} hint="Not case-sensitive">
+      <FormField label="Answer to the sum shown in the image" required error={error || loadError} hint="Type the answer as a number, for example 12">
         <Input
           id={fieldId('captchaAnswer')}
           value={value}
           onChange={(e) => cap && onChange(e.target.value, cap.captchaId)}
           autoComplete="off"
-          autoCapitalize="characters"
+          inputMode="numeric"
           spellCheck={false}
           maxLength={10}
           className={styles.captchaInput}

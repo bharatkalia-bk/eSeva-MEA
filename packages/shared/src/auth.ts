@@ -37,7 +37,7 @@ export const emailSchema = z
 
 export const captchaSchema = z.object({
   captchaId: z.string().uuid('Get a new captcha and try again'),
-  captchaAnswer: z.string().trim().min(1, 'Enter the characters shown in the image').max(10),
+  captchaAnswer: z.string().trim().min(1, 'Enter the answer to the sum shown in the image').max(10),
 });
 
 export const passportNoSchema = z

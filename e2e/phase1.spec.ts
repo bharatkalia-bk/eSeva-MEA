@@ -25,7 +25,7 @@ async function latestCode(page: Page, email: string) {
 
 async function fillCaptcha(page: Page) {
   await expect(page.getByAltText(/Captcha image/)).toBeVisible();
-  await page.getByLabel('Enter the characters shown in the image').fill(CAPTCHA);
+  await page.getByLabel('Answer to the sum shown in the image').fill(CAPTCHA);
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -137,7 +137,7 @@ test('public tracker shows only status and Mission', async ({ page, isMobile }) 
   await page.goto('/');
   await page.getByLabel('Application number').fill('WAS/CRB/2026/000124');
   await page.getByLabel('Applicant date of birth').fill('12-04-1990');
-  await page.getByLabel('Enter the characters shown in the image').fill(CAPTCHA);
+  await page.getByLabel('Answer to the sum shown in the image').fill(CAPTCHA);
   await page.getByRole('button', { name: 'Track' }).click();
   await expect(page.getByText('Mission: Embassy of India, Washington')).toBeVisible();
   await expect(page.getByText('! Objection raised')).toBeVisible();

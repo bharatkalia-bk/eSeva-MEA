@@ -7,7 +7,7 @@
   "regions": ["bom1"],
   "functions": {
     "api/index.js": {
-      "includeFiles": "apps/api/dist/**",
+      "includeFiles": "{apps/api/dist/**,node_modules/@fontsource/noto-sans/files/noto-sans-latin-700-normal.woff}",
       "maxDuration": 30
     }
   },
