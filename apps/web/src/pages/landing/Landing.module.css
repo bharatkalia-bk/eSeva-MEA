@@ -1,0 +1,451 @@
+/* Main navigation bar */
+.mainNav {
+  background: var(--white);
+  border-bottom: 1px solid var(--linen);
+  padding: 0 28px;
+}
+.navToggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 0;
+  padding: 8px 14px;
+  border: 1.5px solid var(--blue-main);
+  border-radius: var(--r-ctrl);
+  background: var(--white);
+  color: var(--blue-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  font-size: 0.9375rem;
+}
+.navList a {
+  display: inline-block;
+  padding: 12px 0 9px;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.navList a:hover {
+  color: var(--blue-main);
+  border-bottom-color: var(--blue-line);
+}
+.navCurrent,
+.navList a.navCurrent {
+  border-bottom-color: var(--blue-main);
+  font-weight: 600;
+}
+
+/* Hero */
+.hero {
+  background: var(--card-gradient);
+  color: #fff;
+  padding: 48px 28px;
+}
+.heroInner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+.heroTitle {
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+.heroLead {
+  font-size: 1.0625rem;
+  margin: 0 0 22px;
+  max-width: 60ch;
+}
+.heroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.heroNote {
+  font-size: 0.875rem;
+  margin: 0;
+  max-width: 60ch;
+  padding: 12px 14px;
+  border-left: 4px solid #fff;
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 0 8px 8px 0;
+}
+.heroNote a,
+.heroNote a:hover {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Track card */
+.trackCard {
+  background: var(--white);
+  color: var(--text);
+  border-radius: var(--r-card);
+  padding: 22px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
+}
+.trackTitle {
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+.trackForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.trackResult:empty {
+  display: none;
+}
+.trackResult {
+  margin-top: 14px;
+}
+.resultBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--blue-tint-border);
+  background: var(--blue-tint-bg);
+  border-radius: 10px;
+  font-size: 0.9375rem;
+}
+.trackError {
+  margin: 0;
+  color: var(--error-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* Sections */
+.section {
+  padding: 48px 28px;
+}
+.tinted {
+  background: var(--workspace-bg);
+  border-top: 1px solid var(--linen);
+  border-bottom: 1px solid var(--linen);
+}
+.inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.h4 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+.lead {
+  font-size: 1.0625rem;
+  max-width: 80ch;
+  margin: 0;
+}
+.sub {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+}
+
+/* How it works */
+.steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  counter-reset: step;
+  position: relative;
+}
+.step {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-radius: var(--r-card);
+  padding: 18px 16px;
+}
+.stepIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.stepNo {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-key);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepTitle {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.stepText {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-body-soft);
+}
+
+/* Find your Mission */
+.missionPickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 820px;
+}
+.missionCard {
+  margin-top: 22px;
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-top: 4px solid var(--blue-main);
+  border-radius: var(--r-card);
+  padding: 22px;
+  max-width: 1000px;
+}
+.missionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--blue-key);
+  background: var(--blue-tint-soft);
+  border-radius: 10px;
+  padding: 2px 10px;
+}
+.missionFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 0;
+}
+.missionFacts dt {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.missionFacts dd {
+  margin: 2px 0 0;
+}
+.serviceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.serviceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid var(--blue-tint-border);
+  background: var(--blue-tint-bg);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.serviceName {
+  font-weight: 600;
+}
+.serviceMeta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Services grid */
+.serviceGrid {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.serviceCard {
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-radius: var(--r-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.serviceIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--blue-key);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.serviceDesc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-body-soft);
+  flex: 1;
+}
+.serviceCount {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--blue-key);
+}
+
+/* Notices */
+.noticeList {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  max-width: 820px;
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-radius: var(--r-card);
+}
+
+/* FAQs */
+.faqs {
+  margin-top: 16px;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.faq {
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-radius: 10px;
+}
+.faqQ {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+  list-style-position: inside;
+}
+.faq[open] .faqQ {
+  border-bottom: 1px solid var(--linen);
+  color: var(--blue-key);
+}
+.faqA {
+  margin: 0;
+  padding: 12px 18px 16px;
+}
+
+/* Contact */
+.contactGrid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 900px;
+}
+.contactCard {
+  border: 1px solid var(--linen);
+  border-radius: var(--r-card);
+  padding: 18px 20px;
+}
+.contactCard p {
+  margin: 6px 0 0;
+}
+
+:global(.hc) .hero {
+  border-bottom: 2px solid #fff;
+}
+:global(.hc) .trackCard,
+:global(.hc) .step,
+:global(.hc) .serviceCard,
+:global(.hc) .missionCard {
+  border: 2px solid #fff;
+}
+
+/* Responsive (PRD §4.4) */
+@media (max-width: 1279px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+  }
+  .serviceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .missionFacts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .mainNav {
+    padding: 0 16px;
+  }
+  .navToggle {
+    display: inline-flex;
+  }
+  .navList {
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 8px;
+  }
+  .navOpen {
+    display: flex;
+  }
+  .hero,
+  .section {
+    padding: 32px 16px;
+  }
+  .heroTitle {
+    font-size: 1.625rem;
+  }
+  .steps,
+  .serviceGrid,
+  .missionPickers,
+  .contactGrid {
+    grid-template-columns: 1fr;
+  }
+}

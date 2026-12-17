@@ -20,7 +20,7 @@ function useFocusMainOnNavigate() {
 }
 
 /** Public pages (landing, login, register…): no sidebar. */
-export function PublicLayout({ children, headerRight }: { children: ReactNode; headerRight?: ReactNode }) {
+export function PublicLayout({ children, headerRight, subNav }: { children: ReactNode; headerRight?: ReactNode; subNav?: ReactNode }) {
   useFocusMainOnNavigate();
   return (
     <div className={styles.page}>
@@ -41,6 +41,7 @@ export function PublicLayout({ children, headerRight }: { children: ReactNode; h
           )
         }
       />
+      {subNav}
       <main id="main" tabIndex={-1} className={styles.publicMain}>
         {children}
       </main>

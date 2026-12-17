@@ -2,7 +2,7 @@
 
 **eSeva (SEWA) – Indian Consular Services System**: a portal where applicants register, apply for a consular service at an Indian Mission abroad, upload documents, respond to objections and book an appointment, and where Mission officers review and decide applications.
 
-> **Status:** Phase 0 of 8 – setup and design system. See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
+> **Status:** Phase 1 of 8 – landing page and accounts. See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
 >
 > This is an independent build. Demo deployments are not the official MEA portal.
 
@@ -35,15 +35,16 @@ cp .env.example apps/api/.env      # then set DATABASE_URL
 npm run dev                        # web on :5173, API on :3000
 ```
 
-Database (from Phase 1 on):
+Database:
 
 ```bash
+npm run db:local -w @eseva/api     # optional: local Postgres 16 on :5433, no Docker
 npm run db:migrate -w @eseva/api   # create tables
 npm run seed                       # masters, officers, slots, notices
 SEED_DEMO=true npm run seed        # plus the demo applicant
 ```
 
-Use `docker-compose up` if you want Postgres and Mailpit in Docker; otherwise point `DATABASE_URL` at Neon.
+Use `docker-compose up` if you want Postgres and Mailpit in Docker, or point `DATABASE_URL` at Neon. Without SMTP, emails (activation codes, reset links) appear at http://localhost:5173/dev/outbox.
 
 ## Tests
 
@@ -57,7 +58,7 @@ npm run test:e2e     # Playwright + axe (starts the web app)
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | 0 | Monorepo, data model, seed, tokens, shell components, `/styleguide` | ✅ |
-| 1 | Landing page, register, activate, login, password reset, captcha, session timeout | |
+| 1 | Landing page, register, activate, login, password reset, captcha, session timeout | ✅ |
 | 2 | Complete profile, My Profile, applicant dashboard | |
 | 3 | Apply wizard, documents, submit, auto-assignment, emails, My Applications | |
 | 4 | Officer dashboard, queue, review screen, objection / approve / reject | |

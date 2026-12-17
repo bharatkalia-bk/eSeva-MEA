@@ -204,7 +204,11 @@ model OtpToken {
   userId    String     @db.Uuid
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   purpose   OtpPurpose
+  /// 6-digit code (ACTIVATE) or link token (RESET), SHA-256 hashed
   codeHash  String
+  /// Activation link token, SHA-256 hashed (ACTIVATE only)
+  linkTokenHash String? @unique
+  attempts  Int        @default(0)
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime   @default(now())
@@ -215,6 +219,8 @@ model OtpToken {
 model Captcha {
   id         String   @id @default(uuid()) @db.Uuid
   answerHash String
+  /// Plain characters for the audio alternative; cleared once served
+  audioText  String?
   expiresAt  DateTime
   used       Boolean  @default(false)
 }
@@ -582,11 +588,24 @@ model EmailTemplate {
   text     String
 }
 
+/// Public tracker attempts, for the 15-minute block after repeated misses [BR-F13-03]
+model TrackAttempt {
+  id      String   @id @default(uuid()) @db.Uuid
+  ip      String
+  success Boolean
+  at      DateTime @default(now())
+
+  @@index([ip, at])
+}
+
 model EmailLog {
   id            String      @id @default(uuid()) @db.Uuid
   to            String
   template      String
   event         String
+  subject       String?
+  /// Plain-text body, kept so the development outbox can show it (never contains passwords)
+  body          String?
   applicationId String?     @db.Uuid
   status        EmailStatus @default(QUEUED)
   attempts      Int         @default(0)

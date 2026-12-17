@@ -12,3 +12,5 @@ playwright-report/
 test-results/
 apps/api/src/generated/
 .DS_Store
+.pgdata/
+apps/api/.pgdata/

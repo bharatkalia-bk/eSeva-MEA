@@ -1,0 +1,227 @@
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  min-height: 100%;
+}
+.panel {
+  background: var(--card-gradient);
+  color: #fff;
+  padding: 48px 40px;
+}
+.panelTitle {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 22px;
+  max-width: 22ch;
+}
+.benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 40ch;
+}
+.benefits li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.tick {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue-key);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.formSide {
+  background: var(--workspace-bg);
+  padding: 36px 28px 48px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.card {
+  width: 100%;
+  max-width: 640px;
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-radius: var(--r-card);
+  padding: 28px;
+}
+.h1 {
+  font-size: 1.625rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.intro {
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  font-size: 0.9375rem;
+}
+.intro p {
+  margin: 0;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.mobileRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.full {
+  width: 100%;
+}
+.note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.links {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--linen);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+.banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-ctrl);
+  margin-bottom: 16px;
+  font-size: 0.9375rem;
+  border: 1px solid;
+}
+.banner p {
+  margin: 0;
+}
+.bannerInfo {
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-color: var(--info);
+}
+.bannerSuccess {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success);
+}
+.bannerWarn {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning);
+}
+.bannerError {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-color: var(--error);
+}
+.banner a {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* Date field */
+.dateWrap {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+.dateText {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--grey-02);
+  border-radius: var(--r-ctrl);
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+}
+.dateText[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+.calBtn {
+  width: 44px;
+  flex: none;
+  border: 1.5px solid var(--blue-main);
+  border-radius: var(--r-ctrl);
+  background: var(--white);
+  color: var(--blue-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.hiddenDate {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+
+:global(.hc) .panel {
+  border-right: 2px solid #fff;
+}
+:global(.hc) .card {
+  border: 2px solid #fff;
+}
+
+/* < 1024px: the panel becomes a short banner (PRD §7.2) */
+@media (max-width: 1023px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 22px 28px;
+  }
+  .panelTitle {
+    font-size: 1.25rem;
+    margin: 0;
+    max-width: none;
+  }
+  .benefits {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .formSide {
+    padding: 16px;
+  }
+  .card {
+    padding: 20px 16px;
+  }
+  .grid2,
+  .mobileRow {
+    grid-template-columns: 1fr;
+  }
+}

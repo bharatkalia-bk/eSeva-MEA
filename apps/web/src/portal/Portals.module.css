@@ -1,0 +1,38 @@
+.userChip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue-main);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex: none;
+}
+.userName {
+  display: block;
+  font-weight: 600;
+}
+.userRole {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.breadcrumb {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.h1 {
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+.muted {
+  color: var(--text-muted);
+}

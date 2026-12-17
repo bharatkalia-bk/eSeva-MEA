@@ -14,7 +14,7 @@
     "build:shared": "npm run build -w @eseva/shared",
     "dev": "npm run build:shared && concurrently -n api,web -c blue,green \"npm run dev -w @eseva/api\" \"npm run dev -w @eseva/web\"",
     "build": "npm run build:shared && npm run build -w @eseva/api && npm run build -w @eseva/web",
-    "vercel-build": "npm run build:shared && npm run build -w @eseva/api && npm run build -w @eseva/web",
+    "vercel-build": "npm run build:shared && npm run db:generate -w @eseva/api && npm run db:deploy-if-db -w @eseva/api && npm run build -w @eseva/api && npm run build -w @eseva/web",
     "seed": "npm run seed -w @eseva/api",
     "test": "npm run build:shared && npm run test -w @eseva/shared && npm run test -w @eseva/api && npm run test -w @eseva/web",
     "test:e2e": "playwright test",

@@ -1,0 +1,171 @@
+.summary {
+  border: 3px solid var(--error);
+  border-radius: var(--r-ctrl);
+  padding: 14px 18px;
+  background: var(--white);
+  margin-bottom: 18px;
+}
+.summaryTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.0625rem;
+  color: var(--error-text);
+  margin-bottom: 6px;
+}
+.summaryMsg {
+  margin: 0 0 6px;
+}
+.summary ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.summary li {
+  margin: 4px 0;
+}
+.summary a {
+  color: var(--error-text);
+  font-weight: 600;
+}
+
+/* Password */
+.passwordWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.showBtn {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--blue-main);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--blue-main);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.ok {
+  color: var(--success-text);
+  font-weight: 600;
+}
+
+/* Captcha */
+.captcha {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.captchaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.captchaImg {
+  width: 164px;
+  height: 60px;
+  border: 1px solid var(--grey-02);
+  border-radius: var(--r-ctrl);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: #606060;
+}
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-ctrl);
+  border: 1.5px solid var(--blue-main);
+  background: var(--white);
+  color: var(--blue-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.linkBtn {
+  background: none;
+  border: 0;
+  padding: 10px 4px;
+  color: var(--blue-main);
+  text-decoration: underline;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.captchaInput {
+  max-width: 220px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* OTP */
+.otp {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.otpLegend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.req {
+  color: var(--error-text);
+}
+.otpRow {
+  display: flex;
+  gap: 8px;
+}
+.otpBox {
+  width: 48px;
+  height: 56px;
+  text-align: center;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border: 1px solid var(--grey-02);
+  border-radius: var(--r-ctrl);
+  color: var(--text);
+  background: var(--white);
+}
+.otpError {
+  border: 2px solid var(--error);
+}
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--error-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+@media (max-width: 400px) {
+  .otpBox {
+    width: 40px;
+    height: 50px;
+  }
+  .checklist {
+    grid-template-columns: 1fr;
+  }
+}
