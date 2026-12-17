@@ -7,7 +7,7 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient, type ApplicationStatus } from '../src/generated/prisma/client';
+import { PrismaClient, type ApplicationStatus } from '../src/generated/prisma/client.js';
 import {
   COUNTRIES,
   CRB_DOCUMENTS,
@@ -24,7 +24,7 @@ import {
   STANDARD_REMARKS,
   WASHINGTON_NOTICES,
   type DocSeed,
-} from './seed-data';
+} from './seed-data.js';
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set. Copy .env.example to apps/api/.env and fill it in.');
