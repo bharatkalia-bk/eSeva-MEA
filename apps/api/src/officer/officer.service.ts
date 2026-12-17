@@ -174,7 +174,8 @@ export class OfficerService {
           mission: true,
           applicant: { include: { applicantProfile: true } },
           missionService: { include: { formSchema: true, documentRequirements: { orderBy: { sortOrder: 'asc' } } } },
-          versions: { orderBy: { versionNo: 'desc' }, take: 2 },
+          // Only versions sent to the Mission – a response being prepared stays private until resubmit
+          versions: { where: { submittedAt: { not: null } }, orderBy: { versionNo: 'desc' }, take: 2 },
           documents: { include: { file: true } },
           statusHistory: { orderBy: { at: 'asc' }, include: { actor: { include: { officerProfile: true, applicantProfile: true } } } },
           notes: { orderBy: { at: 'asc' } },
@@ -207,7 +208,7 @@ export class OfficerService {
         .join(', ');
     const current = app.versions[0];
     const previous = app.versions[1] ?? null;
-    const currentDocs = app.documents.filter((d) => d.replacedInVersion === null);
+    const currentDocs = app.documents.filter((d) => d.replacedInVersion === null && d.versionNo <= app.currentVersion);
     const blocked: Record<string, string | null> = {
       OBJECTION_RAISED: 'Waiting for the applicant’s response',
       APPROVED: 'Already approved',
@@ -268,7 +269,7 @@ export class OfficerService {
       previousFormData: previous && app.currentVersion > 1 ? ((previous.formData ?? {}) as FormData) : null,
       requirements: app.missionService.documentRequirements.map((r) => ({ id: r.id, code: r.code, name: r.name, instruction: r.instruction, mandatory: r.mandatory, maxSizeMb: r.maxSizeMb, allowedTypes: r.allowedTypes })),
       documents: currentDocs.map((d) => {
-        const earlier = app.documents.some((x) => x.requirementId === d.requirementId && x.replacedInVersion !== null);
+        const earlier = app.documents.some((x) => x.requirementId === d.requirementId && x.replacedInVersion === app.currentVersion);
         return {
           id: d.id,
           requirementId: d.requirementId,

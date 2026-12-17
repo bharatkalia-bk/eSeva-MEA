@@ -44,8 +44,8 @@ export class ApplicationsController {
   }
 
   @Get(':id')
-  detail(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.apps.detail(u.userId, id);
+  detail(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string, @Query('working') working?: string) {
+    return this.apps.detail(u.userId, id, { working: working === '1' });
   }
 
   @Put(':id/form')
@@ -74,6 +74,13 @@ export class ApplicationsController {
   @HttpCode(200)
   submit(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string, @Body(new ZodPipe(submitSchema)) b: z.infer<typeof submitSchema>, @Client() c: ClientInfo) {
     return this.apps.submit(u.userId, id, b.declaration, c);
+  }
+
+  /** Resubmit after an objection (PRD §7.11). */
+  @Post(':id/resubmit')
+  @HttpCode(200)
+  resubmit(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string, @Body(new ZodPipe(submitSchema)) b: z.infer<typeof submitSchema>, @Client() c: ClientInfo) {
+    return this.apps.resubmit(u.userId, id, b.declaration, c);
   }
 
   @Delete(':id')

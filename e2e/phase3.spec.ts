@@ -19,7 +19,7 @@ async function call(page: Page, method: 'post' | 'put', path: string, data: obje
 /** New applicant with a complete profile, logged in (steps 2–6 are covered by phase 1–2 tests). */
 async function readyApplicant(page: Page) {
   const email = `e2e.p3.${Date.now()}.${Math.floor(Math.random() * 1e4)}@example.test`;
-  await page.goto('/');
+  // API-only setup: no page load, so no app request can rotate the CSRF cookie meanwhile
   expect(
     (
       await call(page, 'post', '/auth/register', {

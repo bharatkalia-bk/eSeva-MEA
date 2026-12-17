@@ -27,7 +27,13 @@ describe('officer review (demo steps 12–16)', () => {
     const d = (await officer.web.get('/api/v1/officer/dashboard')).body;
     expect(d.mission.name).toBe('Embassy of India, Washington');
     expect(d.cards.new).toBeGreaterThanOrEqual(1);
-    expect(d.queue.map((q: { applicationNo: string }) => q.applicationNo)).toContain(applicationNo);
+    // My queue: at most 8, resubmitted first, then oldest received first [BR-O2-03] (the new one may be further down)
+    expect(d.queue.length).toBeLessThanOrEqual(8);
+    const rank = (q: { status: string }) => (q.status === 'RESUBMITTED' ? 0 : 1);
+    for (let i = 1; i < d.queue.length; i++) {
+      const [p, c] = [d.queue[i - 1], d.queue[i]];
+      expect(rank(p) < rank(c) || (rank(p) === rank(c) && (p.receivedOn ?? '') <= (c.receivedOn ?? ''))).toBe(true);
+    }
     const q = (await officer.web.get(`/api/v1/officer/applications?tab=new&q=${encodeURIComponent(applicationNo)}`)).body;
     expect(q.items).toHaveLength(1);
     expect(q.items[0].passportMasked).toMatch(/^\*+\d{4}$/);

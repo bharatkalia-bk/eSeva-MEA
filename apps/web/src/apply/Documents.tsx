@@ -49,12 +49,15 @@ export function Documents({
   documents,
   onChange,
   flaggedDocuments = [],
+  respond = false,
 }: {
   applicationId: string;
   requirements: DocumentRequirementInfo[];
   documents: UploadedDocument[];
   onChange: () => Promise<unknown>;
   flaggedDocuments?: string[];
+  /** Objection response: documents already sent can only be replaced; a new upload can be undone */
+  respond?: boolean;
 }) {
   const mandatory = requirements.filter((r) => r.mandatory);
   const done = mandatory.filter((r) => documents.some((d) => d.requirementId === r.id)).length;
@@ -83,6 +86,7 @@ export function Documents({
             req={r}
             doc={documents.find((d) => d.requirementId === r.id)}
             flagged={flaggedDocuments.includes(r.code)}
+            respond={respond}
             onChange={onChange}
             onView={setViewing}
           />
@@ -98,6 +102,7 @@ function UploadCard({
   req,
   doc,
   flagged,
+  respond,
   onChange,
   onView,
 }: {
@@ -105,6 +110,7 @@ function UploadCard({
   req: DocumentRequirementInfo;
   doc?: UploadedDocument;
   flagged: boolean;
+  respond: boolean;
   onChange: () => Promise<unknown>;
   onView: (d: UploadedDocument) => void;
 }) {
@@ -138,7 +144,7 @@ function UploadCard({
     if (!doc) return;
     await api('DELETE', `/applications/${applicationId}/documents/${doc.id}`);
     await onChange();
-    setStatus(`${req.name} removed.`);
+    setStatus(respond ? `New ${req.name} removed. The copy you sent before is kept.` : `${req.name} removed.`);
   };
 
   const onDrop = (e: DragEvent) => {
@@ -156,6 +162,7 @@ function UploadCard({
           </h4>
           <p className={styles.muted}>{req.instruction}</p>
           {flagged && <p className={styles.flagNote}>⚠ The officer asked you to replace this document</p>}
+          {respond && doc?.pending && <p className={styles.newNote}>New file – sent to the Mission when you resubmit</p>}
         </div>
         <span className={req.mandatory ? styles.tagMandatory : styles.tagOptional}>{req.mandatory ? 'Mandatory' : 'Optional'}</span>
       </div>
@@ -188,9 +195,12 @@ function UploadCard({
             <Button size="sm" variant="secondary" onClick={() => input.current?.click()}>
               Replace<span className="sr-only"> {req.name}</span>
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => void remove()}>
-              Remove<span className="sr-only"> {req.name}</span>
-            </Button>
+            {(!respond || doc.pending) && (
+              <Button size="sm" variant="secondary" onClick={() => void remove()}>
+                {respond ? 'Undo replacement' : 'Remove'}
+                <span className="sr-only"> {req.name}</span>
+              </Button>
+            )}
           </div>
         </div>
       ) : (

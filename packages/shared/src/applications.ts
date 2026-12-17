@@ -57,6 +57,8 @@ export type UploadedDocument = {
   sizeBytes: number;
   pages: number | null;
   uploadedAt: string;
+  /** Uploaded in an objection response that has not been resubmitted yet */
+  pending?: boolean;
 };
 
 export type TimelineEntry = { at: string; status: ApplicationStatus; label: string; by: 'You' | 'Consular officer' | 'eSeva'; remarks: string | null };
@@ -82,6 +84,8 @@ export type ApplicationDetail = {
   /** For the "I am the father / mother" pre-fill (PRD §7.8 step 2) */
   prefill: { name: string; nationality: string; passportNo: string; passportIssueDate: string; passportIssuePlace: string; passportExpiryDate: string; presentAddress: string; permanentAddressIndia: string };
   editable: boolean;
+  /** Respond screen only: the response version being prepared and whether anything changed yet [BR-A7-04] */
+  response: { version: number; changed: boolean } | null;
   draftExpiresInDays: number | null;
   /** Latest objection (public remarks only) when status is OBJECTION_RAISED */
   objection: { raisedAt: string; remarks: string; flaggedFields: string[]; flaggedDocuments: string[] } | null;

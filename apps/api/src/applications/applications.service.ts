@@ -32,6 +32,8 @@ const PENDING_FOR_OFFICER: ApplicationStatus[] = ['ASSIGNED', 'UNDER_SCRUTINY', 
 const OPEN: ApplicationStatus[] = ['SAVED', 'SUBMITTED', 'ASSIGNED', 'UNDER_SCRUTINY', 'OBJECTION_RAISED', 'RESUBMITTED', 'APPROVED', 'APPOINTMENT_BOOKED'];
 
 /** Applicant side of applications (PRD §7.8–7.10, §9.4). */
+type Owned = Awaited<ReturnType<ApplicationsService['owned']>>;
+
 @Injectable()
 export class ApplicationsService {
   private readonly log = new Logger('Applications');
@@ -55,7 +57,7 @@ export class ApplicationsService {
           service: true,
           mission: true,
           missionService: { include: { formSchema: true, documentRequirements: { orderBy: { sortOrder: 'asc' } } } },
-          versions: { orderBy: { versionNo: 'desc' }, take: 1 },
+          versions: { orderBy: { versionNo: 'desc' }, take: 2 },
           documents: { where: { replacedInVersion: null }, include: { file: true } },
           statusHistory: { orderBy: { at: 'asc' } },
           objections: { orderBy: { round: 'desc' }, take: 1 },
@@ -64,6 +66,49 @@ export class ApplicationsService {
       .catch(() => null);
     if (!app) throw notFound('Application not found.');
     return app;
+  }
+
+  /**
+   * The version the applicant works on: the draft (SAVED), or – while an objection is open – a response copy
+   * numbered currentVersion + 1 that only becomes current on resubmit [BR-A7-05]. The officer keeps seeing the
+   * submitted version until then.
+   */
+  private working(app: Owned) {
+    const responding = app.status === 'OBJECTION_RAISED';
+    const no = responding ? app.currentVersion + 1 : app.currentVersion;
+    return {
+      responding,
+      no,
+      version: app.versions.find((v) => v.versionNo === no) ?? null,
+      submitted: app.versions.find((v) => v.versionNo === app.currentVersion) ?? app.versions[app.versions.length - 1],
+    };
+  }
+
+  /** Latest document per slot up to a version (response uploads sit beside the originals until resubmit). */
+  private effectiveDocs(app: Owned, upTo: number) {
+    const best = new Map<string, Owned['documents'][number]>();
+    for (const d of app.documents) {
+      if (d.versionNo > upTo) continue;
+      const cur = best.get(d.requirementId);
+      if (!cur || d.versionNo > cur.versionNo) best.set(d.requirementId, d);
+    }
+    return [...best.values()];
+  }
+
+  /** Did the response change anything since the objection? [BR-A7-04] */
+  private responseChanged(app: Owned) {
+    const w = this.working(app);
+    if (!w.responding) return false;
+    if (app.documents.some((d) => d.versionNo === w.no)) return true;
+    if (!w.version) return false;
+    const a = (w.submitted?.formData ?? {}) as Record<string, string>;
+    const b = (w.version.formData ?? {}) as Record<string, string>;
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].some((k) => (a[k] ?? '') !== (b[k] ?? ''));
+  }
+
+  private assertEditable(app: Owned) {
+    if (app.status !== 'SAVED' && app.status !== 'OBJECTION_RAISED')
+      throw conflict('This application has been submitted and can no longer be edited.', { code: 'NOT_EDITABLE' });
   }
 
   private schemaOf(app: { missionService: { formSchema: { schema: unknown } | null } }): FormSchema {
@@ -127,12 +172,17 @@ export class ApplicationsService {
   /** Saves the form of a draft (partial validation – mandatory fields are enforced on continue/submit). */
   async saveForm(userId: string, id: string, formData: Record<string, unknown>, opts: { complete?: boolean }) {
     const app = await this.owned(userId, id);
-    if (app.status !== 'SAVED') throw conflict('This application has been submitted and can no longer be edited.', { code: 'NOT_EDITABLE' });
+    this.assertEditable(app);
     const schema = this.schemaOf(app);
     const data = cleanFormData(schema, formData);
     const errors = validateForm(schema, data, { partial: !opts.complete });
     if (Object.keys(errors).length) throw badRequest('Please correct the errors in the form.', errors);
-    await this.prisma.applicationVersion.update({ where: { id: app.versions[0].id }, data: { formData: data } });
+    const w = this.working(app);
+    await this.prisma.applicationVersion.upsert({
+      where: { applicationId_versionNo: { applicationId: app.id, versionNo: w.no } },
+      create: { applicationId: app.id, versionNo: w.no, formData: data },
+      update: { formData: data },
+    });
     await this.prisma.application.update({ where: { id }, data: { updatedAt: new Date() } });
     return { saved: true, savedAt: new Date().toISOString() };
   }
@@ -149,7 +199,8 @@ export class ApplicationsService {
 
   async uploadDocument(userId: string, id: string, requirementId: string, file: { buffer: Buffer; originalname: string } | undefined, client: ClientInfo) {
     const app = await this.owned(userId, id);
-    if (app.status !== 'SAVED') throw conflict('This application has been submitted and can no longer be edited.', { code: 'NOT_EDITABLE' });
+    this.assertEditable(app);
+    const w = this.working(app);
     const req = app.missionService.documentRequirements.find((r) => r.id === requirementId);
     if (!req) throw badRequest('This document slot does not belong to this application.');
     if (!file?.buffer?.length) throw badRequest('Choose a file to upload.', { file: 'Choose a file to upload.' });
@@ -176,10 +227,10 @@ export class ApplicationsService {
         scanStatus: 'SKIPPED',
       },
     });
-    // Replacing in a draft removes the earlier file for this slot
-    const previous = app.documents.filter((d) => d.requirementId === req.id);
+    // Replacing within the working version removes the earlier upload; submitted originals stay until resubmit
+    const previous = app.documents.filter((d) => d.requirementId === req.id && d.versionNo === w.no);
     const doc = await this.prisma.applicationDocument.create({
-      data: { applicationId: app.id, versionNo: app.currentVersion, requirementId: req.id, fileId: stored.id },
+      data: { applicationId: app.id, versionNo: w.no, requirementId: req.id, fileId: stored.id },
     });
     for (const p of previous) await this.removeDraftDocument(p.id, p.fileId, p.file.storedName);
     await this.prisma.application.update({ where: { id }, data: { updatedAt: new Date() } });
@@ -192,14 +243,18 @@ export class ApplicationsService {
       sizeBytes: stored.sizeBytes,
       pages: stored.pages,
       uploadedAt: doc.createdAt.toISOString(),
+      pending: w.responding,
     };
   }
 
   async deleteDocument(userId: string, id: string, docId: string) {
     const app = await this.owned(userId, id);
-    if (app.status !== 'SAVED') throw conflict('This application has been submitted and can no longer be edited.', { code: 'NOT_EDITABLE' });
+    this.assertEditable(app);
+    const w = this.working(app);
     const doc = app.documents.find((d) => d.id === docId);
     if (!doc) throw notFound('Document not found.');
+    if (doc.versionNo !== w.no)
+      throw conflict('Documents already sent to the Mission cannot be removed. Upload a replacement instead.', { code: 'SUBMITTED_DOCUMENT' });
     await this.removeDraftDocument(doc.id, doc.fileId, doc.file.storedName);
     return { deleted: true };
   }
@@ -231,7 +286,7 @@ export class ApplicationsService {
     }
 
     const schema = this.schemaOf(app);
-    const formErrors = validateForm(schema, (app.versions[0].formData ?? {}) as FormData);
+    const formErrors = validateForm(schema, (this.working(app).submitted.formData ?? {}) as FormData);
     const missingDocs = app.missionService.documentRequirements.filter((r) => r.mandatory && !app.documents.some((d) => d.requirementId === r.id));
     if (Object.keys(formErrors).length || missingDocs.length) {
       throw badRequest('Some required information is missing.', {
@@ -246,7 +301,7 @@ export class ApplicationsService {
         client,
         data: { submittedAt: now, feeAmountAtSubmission: ms.feeAmount, feeCurrency: ms.feeCurrency },
       });
-      await tx.applicationVersion.update({ where: { id: app.versions[0].id }, data: { submittedAt: now } });
+      await tx.applicationVersion.update({ where: { id: this.working(app).submitted.id }, data: { submittedAt: now } });
       const officer = await this.pickOfficer(tx, app.missionId);
       if (officer) {
         await this.workflow.transition(tx, id, 'AUTO_ASSIGN', { userId: null, role: 'SYSTEM' }, { data: { assignedOfficerId: officer.userId } });
@@ -265,6 +320,57 @@ export class ApplicationsService {
     }
     const fresh = await this.prisma.application.findUniqueOrThrow({ where: { id } });
     return { id, applicationNo: fresh.applicationNo, status: fresh.status, submittedAt: iso(fresh.submittedAt) };
+  }
+
+  /**
+   * Resubmit after an objection (PRD §7.11): blocked when nothing changed [BR-A7-04]; the response becomes a new
+   * read-only version [BR-A7-05]; replaced documents are kept for the officer; returns to the same officer [BR-A7-06].
+   */
+  async resubmit(userId: string, id: string, declaration: boolean, client: ClientInfo) {
+    if (!declaration) throw badRequest('Tick the declaration to resubmit.', { declaration: 'Tick the declaration to resubmit.' });
+    const app = await this.owned(userId, id);
+    if (app.status !== 'OBJECTION_RAISED') throw conflict('There is no open objection on this application.', { code: 'INVALID_TRANSITION' });
+    if (!this.responseChanged(app)) throw new AppError(400, 'You haven’t changed anything since the objection.', { code: 'NOTHING_CHANGED' });
+    const w = this.working(app);
+    const formData = (w.version?.formData ?? w.submitted.formData ?? {}) as FormData;
+    const docs = this.effectiveDocs(app, w.no);
+    const formErrors = validateForm(this.schemaOf(app), formData);
+    const missingDocs = app.missionService.documentRequirements.filter((r) => r.mandatory && !docs.some((d) => d.requirementId === r.id));
+    if (Object.keys(formErrors).length || missingDocs.length) {
+      throw badRequest('Some required information is missing.', {
+        ...formErrors,
+        ...Object.fromEntries(missingDocs.map((r) => [`doc:${r.code}`, `Upload “${r.name}”`])),
+      });
+    }
+    const objection = app.objections[0];
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.applicationVersion.upsert({
+        where: { applicationId_versionNo: { applicationId: id, versionNo: w.no } },
+        create: { applicationId: id, versionNo: w.no, formData, submittedAt: now, objectionId: objection?.id ?? null },
+        update: { submittedAt: now, objectionId: objection?.id ?? null },
+      });
+      // Originals replaced in this response stay stored and visible in the officer's history
+      const replacedSlots = app.documents.filter((d) => d.versionNo === w.no).map((d) => d.requirementId);
+      if (replacedSlots.length) {
+        await tx.applicationDocument.updateMany({
+          where: { applicationId: id, requirementId: { in: replacedSlots }, versionNo: { lt: w.no }, replacedInVersion: null },
+          data: { replacedInVersion: w.no },
+        });
+      }
+      if (objection) await tx.objection.update({ where: { id: objection.id }, data: { resolvedAt: now } });
+      await this.workflow.transition(tx, id, 'RESUBMIT', { userId, role: 'APPLICANT' }, { client, data: { currentVersion: w.no } });
+    });
+    await this.audit.record({ action: 'RESUBMITTED', entity: 'Application', entityId: id, userId, role: 'APPLICANT', missionId: app.missionId, newValue: { version: w.no }, client });
+
+    const applicant = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { applicantProfile: true } });
+    const vars = { applicationNo: app.applicationNo, service: app.service.name, mission: app.mission.name };
+    await this.mail.send('RESUBMITTED_APPLICANT', applicant.email, { ...vars, name: applicant.applicantProfile?.firstName ?? '', link: `${config.appBaseUrl}/applications/${id}` }, { applicationId: id });
+    if (app.assignedOfficerId) {
+      const officer = await this.prisma.officerProfile.findUnique({ where: { userId: app.assignedOfficerId }, include: { user: true } });
+      if (officer) await this.mail.send('RESUBMITTED_OFFICER', officer.user.email, { ...vars, name: officer.fullName.split(' ')[0], link: `${config.appBaseUrl}/officer/applications/${id}` }, { applicationId: id });
+    }
+    return { id, applicationNo: app.applicationNo, status: 'RESUBMITTED' as const, version: w.no };
   }
 
   /** Round-robin by lowest pending count; ties go to the officer with fewer assignments overall (PRD §5). */
@@ -306,8 +412,12 @@ export class ApplicationsService {
     };
   }
 
-  async detail(userId: string, id: string): Promise<ApplicationDetail> {
+  /** `working`: the copy being corrected while an objection is open (respond screen); otherwise what was submitted. */
+  async detail(userId: string, id: string, opts: { working?: boolean } = {}): Promise<ApplicationDetail> {
     const app = await this.owned(userId, id);
+    const w = this.working(app);
+    const showWorking = !!opts.working && w.responding;
+    const upTo = showWorking ? w.no : app.currentVersion;
     const { applicant, prefill } = await this.applicantData(userId);
     const ms = app.missionService;
     const age = Math.floor((Date.now() - app.updatedAt.getTime()) / 86_400_000);
@@ -328,9 +438,9 @@ export class ApplicationsService {
       createdAt: app.createdAt.toISOString(),
       currentVersion: app.currentVersion,
       formSchema: this.schemaOf(app),
-      formData: (app.versions[0]?.formData ?? {}) as FormData,
+      formData: ((showWorking ? (w.version ?? w.submitted) : app.status === 'SAVED' ? w.version : w.submitted)?.formData ?? {}) as FormData,
       requirements: ms.documentRequirements.map((r) => ({ id: r.id, code: r.code, name: r.name, instruction: r.instruction, mandatory: r.mandatory, maxSizeMb: r.maxSizeMb, allowedTypes: r.allowedTypes })),
-      documents: app.documents.map((d) => ({
+      documents: this.effectiveDocs(app, upTo).map((d) => ({
         id: d.id,
         requirementId: d.requirementId,
         fileId: d.fileId,
@@ -338,11 +448,13 @@ export class ApplicationsService {
         sizeBytes: d.file.sizeBytes,
         pages: d.file.pages,
         uploadedAt: d.createdAt.toISOString(),
+        pending: d.versionNo > app.currentVersion,
       })),
+      response: showWorking ? { version: w.no, changed: this.responseChanged(app) } : null,
       timeline: this.timeline(app.statusHistory),
       applicant,
       prefill,
-      editable: app.status === 'SAVED',
+      editable: app.status === 'SAVED' || app.status === 'OBJECTION_RAISED',
       draftExpiresInDays: app.status === 'SAVED' ? Math.max(0, DRAFT_RETENTION_DAYS - age) : null,
       objection: objection
         ? {
