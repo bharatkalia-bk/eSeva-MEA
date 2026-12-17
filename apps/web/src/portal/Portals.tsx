@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { Dashboard } from '@eseva/shared';
+import { get } from '../api/client';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { PortalLayout, Panel } from '../layout/Layouts';
@@ -47,9 +50,13 @@ function UserChip() {
 }
 
 export function ApplicantPortal({ children }: { children: ReactNode }) {
-  const { logout } = useAuth();
+  const { logout, me } = useAuth();
+  // Same query as the dashboard page, so the badge costs no extra request there
+  const dash = useQuery({ queryKey: ['dashboard'], queryFn: () => get<Dashboard>('/dashboard'), enabled: !!me?.profileComplete || !!me });
+  const needs = dash.data?.needsAction ?? 0;
+  const nav = APPLICANT_NAV.map((n) => (n.to === '/applications' ? { ...n, badge: { count: needs, srText: 'need action' } } : n));
   return (
-    <PortalLayout nav={APPLICANT_NAV} onLogout={() => void logout()} headerRight={<UserChip />}>
+    <PortalLayout nav={nav} onLogout={() => void logout()} headerRight={<UserChip />}>
       {children}
     </PortalLayout>
   );

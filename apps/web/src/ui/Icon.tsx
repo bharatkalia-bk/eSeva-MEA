@@ -64,6 +64,19 @@ const LINE: Record<string, JSX.Element> = {
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
+  history: (
+    <>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5M12 7v5l3 3" />
+    </>
+  ),
   check: <path d="M5 12l5 5 9-10" />,
   alert: (
     <>

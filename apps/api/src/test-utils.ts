@@ -28,6 +28,10 @@ export function client(app: INestApplication) {
       await ensure();
       return agent.post(url).set('X-CSRF-Token', csrf).send(body ?? {});
     },
+    put: async (url: string, body?: object) => {
+      await ensure();
+      return agent.put(url).set('X-CSRF-Token', csrf).send(body ?? {});
+    },
   };
 }
 

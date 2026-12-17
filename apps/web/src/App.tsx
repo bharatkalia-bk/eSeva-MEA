@@ -8,7 +8,10 @@ import { DevOutbox } from './pages/DevOutbox';
 import { Landing } from './pages/landing/Landing';
 import { NotFound, StaticPage } from './pages/staticPages';
 import { Styleguide } from './pages/Styleguide';
-import { ApplicantHome, ApplicantPhasePage, OfficerHome, OfficerPhasePage, ProfileCompletePlaceholder } from './portal/Portals';
+import { Dashboard } from './dashboard/Dashboard';
+import { HelpFaqs, LoginHistory, NoticesPage } from './dashboard/MorePages';
+import { MyProfile, ProfileComplete } from './profile/ProfilePages';
+import { ApplicantPhasePage, OfficerHome, OfficerPhasePage } from './portal/Portals';
 
 const applicant = (el: JSX.Element, allowIncompleteProfile = false) => (
   <RequireAuth role="APPLICANT" allowIncompleteProfile={allowIncompleteProfile}>
@@ -33,14 +36,19 @@ export function App() {
         <Route path="/dev/outbox" element={<DevOutbox />} />
 
         {/* Applicant portal */}
-        <Route path="/dashboard" element={applicant(<ApplicantHome />)} />
-        <Route path="/profile/complete" element={applicant(<ProfileCompletePlaceholder />, true)} />
-        <Route path="/profile" element={applicant(<ApplicantPhasePage title="My Profile" phase={2} />)} />
+        <Route path="/dashboard" element={applicant(<Dashboard />)} />
+        <Route path="/profile/complete" element={applicant(<ProfileComplete />, true)} />
+        <Route path="/profile" element={applicant(<MyProfile />)} />
+        <Route path="/login-history" element={applicant(<LoginHistory />, true)} />
+        <Route path="/notices" element={applicant(<NoticesPage />)} />
         <Route path="/apply" element={applicant(<ApplicantPhasePage title="Apply for a Service" phase={3} />)} />
         <Route path="/applications" element={applicant(<ApplicantPhasePage title="My Applications" phase={3} />)} />
         <Route path="/appointments" element={applicant(<ApplicantPhasePage title="Appointments" phase={6} />)} />
         <Route path="/receipts" element={applicant(<ApplicantPhasePage title="Receipts & Downloads" phase={6} />)} />
-        <Route path="/help-faqs" element={applicant(<ApplicantPhasePage title="Help & FAQs" phase={2} />)} />
+        <Route path="/help-faqs" element={applicant(<HelpFaqs />, true)} />
+        <Route path="/applications/:id" element={applicant(<ApplicantPhasePage title="Application details" phase={3} />)} />
+        <Route path="/applications/:id/respond" element={applicant(<ApplicantPhasePage title="Respond to objection" phase={5} />)} />
+        <Route path="/applications/:id/book" element={applicant(<ApplicantPhasePage title="Book appointment" phase={6} />)} />
 
         {/* Officer portal */}
         <Route path="/officer/dashboard" element={officer(<OfficerHome />)} />

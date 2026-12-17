@@ -66,6 +66,19 @@ export function useApiForm<T extends FieldValues>(schema: ZodType, defaultValues
       },
     );
 
-  const errors = Object.fromEntries(Object.entries(form.formState.errors).map(([k, v]) => [k, (v as { message?: string })?.message])) as Record<string, string | undefined>;
+  const errors = flattenErrors(form.formState.errors);
   return { form, submit, errors, formError, setFormError, summaryShown, summaryRef };
+}
+
+/** Flattens nested React Hook Form errors to { "currentAddress.line1": "message" }. */
+export function flattenErrors(errs: object, prefix = ''): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(errs)) {
+    if (!v || typeof v !== 'object') continue;
+    const key = prefix ? `${prefix}.${k}` : k;
+    const msg = (v as { message?: unknown }).message;
+    if (typeof msg === 'string') out[key] = msg;
+    else if (!('ref' in v)) Object.assign(out, flattenErrors(v as object, key));
+  }
+  return out;
 }

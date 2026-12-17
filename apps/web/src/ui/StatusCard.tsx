@@ -21,7 +21,12 @@ export function StatusCard({ title, count, icon, percent, subText, to, emphasis 
     <Link to={to} className={`${styles.card} ${showAction ? styles.emphasis : ''}`}>
       <div className={styles.title}>
         {title}
-        {showAction && <span className={styles.pill}>ACTION NEEDED</span>}
+        {showAction && (
+          <>
+            {" "}
+            <span className={styles.pill}>ACTION NEEDED</span>
+          </>
+        )}
       </div>
       <div className={styles.row}>
         <span className={styles.count}>{count}</span>

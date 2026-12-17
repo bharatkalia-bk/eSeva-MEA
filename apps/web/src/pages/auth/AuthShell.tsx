@@ -53,7 +53,7 @@ export const NATIONALITIES = ['INDIA', ...DIAL_CODES.map((c) => c.name.toUpperCa
 /**
  * Date field (PRD §7.2): type DD-MM-YYYY, or use the calendar button which opens the browser's date picker.
  */
-export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { onPick: (ddmmyyyy: string) => void; max?: string }>(function DateInput(
+export const DateInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, 'max'> & { onPick: (ddmmyyyy: string) => void; max?: string | number }>(function DateInput(
   { onPick, max, className, ...rest },
   ref,
 ) {
@@ -87,7 +87,7 @@ export const DateInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
         tabIndex={-1}
         aria-hidden="true"
         className={styles.hiddenDate}
-        max={max}
+        max={max === undefined ? undefined : String(max)}
         onChange={(e) => {
           const [y, m, d] = e.target.value.split('-');
           if (y && m && d) onPick(`${d}-${m}-${y}`);
