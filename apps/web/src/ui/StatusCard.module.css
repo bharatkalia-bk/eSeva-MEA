@@ -1,0 +1,71 @@
+.card {
+  display: block;
+  background: var(--card-gradient);
+  color: #fff;
+  border-radius: var(--r-card);
+  padding: 18px;
+  text-decoration: none;
+  min-width: 0;
+}
+.card:hover {
+  color: #fff;
+  filter: brightness(1.08);
+}
+.emphasis {
+  outline: 3px solid var(--warning);
+  outline-offset: 2px;
+}
+.emphasis:focus-visible {
+  outline: var(--focus-outline);
+}
+.title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.pill {
+  margin-left: 6px;
+  background: #fff;
+  color: var(--blue-key);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 2px 8px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 12px;
+}
+.count {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.icon {
+  flex: none;
+  opacity: 0.85;
+  color: #fff;
+}
+.track {
+  height: 6px;
+  background: rgb(255 255 255 / 0.3);
+  border-radius: 3px;
+}
+.bar {
+  height: 6px;
+  background: #fff;
+  border-radius: 3px;
+}
+.sub {
+  font-size: 0.8125rem;
+  margin-top: 8px;
+}
+:global(.hc) .card {
+  border: 2px solid #fff;
+}
+:global(.hc) .emphasis {
+  outline-color: #ffff00;
+}

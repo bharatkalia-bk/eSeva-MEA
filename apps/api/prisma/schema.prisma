@@ -1,0 +1,621 @@
+// eSeva Phase 1 data model (PRD §9.1). Designed so later phases (Mission Admin,
+// Super Admin, attendance, fees, change requests) can be added without breaking changes.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum Role {
+  APPLICANT
+  OFFICER
+}
+
+enum UserStatus {
+  INACTIVE
+  ACTIVE
+  LOCKED
+  DEACTIVATED
+}
+
+enum MissionType {
+  EMBASSY
+  HIGH_COMMISSION
+  CONSULATE
+}
+
+enum ApplicationStatus {
+  SAVED
+  SUBMITTED
+  ASSIGNED
+  UNDER_SCRUTINY
+  OBJECTION_RAISED
+  RESUBMITTED
+  APPROVED
+  REJECTED
+  APPOINTMENT_BOOKED
+}
+
+enum DecisionType {
+  APPROVED
+  REJECTED
+}
+
+enum ReceiptType {
+  ACKNOWLEDGEMENT
+  APPOINTMENT
+}
+
+enum ReceiptStatus {
+  VALID
+  SUPERSEDED
+  CANCELLED
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum OtpPurpose {
+  ACTIVATE
+  RESET
+}
+
+enum ScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  SKIPPED
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+// ───────────────────────── Users & profiles ─────────────────────────
+
+model User {
+  id                 String     @id @default(uuid()) @db.Uuid
+  email              String     @unique
+  passwordHash       String
+  role               Role
+  status             UserStatus @default(INACTIVE)
+  failedLogins       Int        @default(0)
+  lockedUntil        DateTime?
+  mustChangePassword Boolean    @default(false)
+  lastLoginAt        DateTime?
+  lastLoginIp        String?
+  /// Hashes of the last 3 passwords [BR-A1-07]
+  passwordHistory    Json       @default("[]")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  applicantProfile ApplicantProfile?
+  officerProfile   OfficerProfile?
+  sessions         Session[]
+  otpTokens        OtpToken[]
+  loginEvents      LoginEvent[]
+  files            StoredFile[]
+  applications     Application[]      @relation("ApplicantApplications")
+  assigned         Application[]      @relation("AssignedOfficer")
+  statusChanges    StatusHistory[]
+  objections       Objection[]
+  decisions        Decision[]
+  profileChanges   ProfileChangeLog[]
+}
+
+model ApplicantProfile {
+  userId              String    @id @db.Uuid
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName           String
+  surname             String?
+  dob                 DateTime  @db.Date
+  passportNo          String    @unique
+  nationality         String    @default("INDIA")
+  mobileCountryCode   String
+  mobile              String
+  altMobile           String?
+  gender              String?
+  placeOfBirth        String?
+  countryOfBirth      String?
+  occupation          String?
+  fatherName          String?
+  motherName          String?
+  maritalStatus       String?
+  spouseName          String?
+  passportIssueDate   DateTime? @db.Date
+  passportIssuePlace  String?
+  passportExpiryDate  DateTime? @db.Date
+  photoFileId         String?   @db.Uuid
+  passportCopyFileId  String?   @db.Uuid
+  /// { line1, line2, city, state, postalCode, country }
+  currentAddress      Json?
+  /// { line1, line2, city, district, state, pin }
+  permanentAddressIndia Json?
+  /// Set when all mandatory sections are saved [BR-A2-01]
+  completedAt         DateTime?
+  updatedAt           DateTime  @updatedAt
+}
+
+/// Every profile change is logged [BR-A2-05]
+model ProfileChangeLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  field    String
+  oldValue String?
+  newValue String?
+  at       DateTime @default(now())
+
+  @@index([userId, at])
+}
+
+model OfficerProfile {
+  userId      String  @id @db.Uuid
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  missionId   String  @db.Uuid
+  mission     Mission @relation(fields: [missionId], references: [id])
+  fullName    String
+  designation String
+  active      Boolean @default(true)
+
+  @@index([missionId, active])
+}
+
+model LoginEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  success   Boolean
+  ip        String?
+  userAgent String?
+  at        DateTime @default(now())
+
+  @@index([userId, at])
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String    @unique
+  ip               String?
+  userAgent        String?
+  createdAt        DateTime  @default(now())
+  lastSeenAt       DateTime  @default(now())
+  revokedAt        DateTime?
+
+  @@index([userId])
+}
+
+model OtpToken {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @db.Uuid
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   OtpPurpose
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime   @default(now())
+
+  @@index([userId, purpose])
+}
+
+model Captcha {
+  id         String   @id @default(uuid()) @db.Uuid
+  answerHash String
+  expiresAt  DateTime
+  used       Boolean  @default(false)
+}
+
+// ───────────────────────── Masters ─────────────────────────
+
+model Country {
+  id       String    @id @default(uuid()) @db.Uuid
+  name     String    @unique
+  iso2     String    @unique
+  active   Boolean   @default(true)
+  missions Mission[]
+}
+
+model Mission {
+  id           String      @id @default(uuid()) @db.Uuid
+  countryId    String      @db.Uuid
+  country      Country     @relation(fields: [countryId], references: [id])
+  /// e.g. WAS – used in application numbers
+  code         String      @unique
+  name         String
+  type         MissionType
+  city         String
+  address      String
+  timezone     String
+  /// ISO weekdays 1 (Mon) … 7 (Sun)
+  workingDays  Int[]
+  workingHours String
+  phone        String?
+  email        String?
+  active       Boolean     @default(true)
+
+  services      MissionService[]
+  officers      OfficerProfile[]
+  applications  Application[]
+  slotTemplates SlotTemplate[]
+  slotBlocks    SlotBlock[]
+  appointments  Appointment[]
+  notices       Notice[]
+}
+
+model Service {
+  id          String  @id @default(uuid()) @db.Uuid
+  /// e.g. CRB – used in application numbers
+  code        String  @unique
+  name        String
+  description String
+  eligibility String
+  active      Boolean @default(true)
+
+  missionServices MissionService[]
+  formSchemas     ServiceFormSchema[]
+  applications    Application[]
+}
+
+model MissionService {
+  id                String    @id @default(uuid()) @db.Uuid
+  missionId         String    @db.Uuid
+  mission           Mission   @relation(fields: [missionId], references: [id])
+  serviceId         String    @db.Uuid
+  service           Service   @relation(fields: [serviceId], references: [id])
+  active            Boolean   @default(true)
+  /// Single-level in Phase 1 [BR-O3-03]
+  approvalLevels    Int       @default(1)
+  feeAmount         Decimal   @db.Decimal(10, 2)
+  feeCurrency       String
+  feeEffectiveFrom  DateTime  @default(now())
+  instructions      String?
+  formSchemaId      String?   @db.Uuid
+  formSchema        ServiceFormSchema? @relation(fields: [formSchemaId], references: [id])
+  bookingWindowDays Int       @default(30)
+
+  documentRequirements DocumentRequirement[]
+  applications         Application[]
+
+  @@unique([missionId, serviceId])
+}
+
+model ServiceFormSchema {
+  id        String   @id @default(uuid()) @db.Uuid
+  serviceId String   @db.Uuid
+  service   Service  @relation(fields: [serviceId], references: [id])
+  version   Int
+  /// Drives the React form and server validation (PRD §9.3)
+  schema    Json
+  createdAt DateTime @default(now())
+
+  missionServices MissionService[]
+
+  @@unique([serviceId, version])
+}
+
+model DocumentRequirement {
+  id               String         @id @default(uuid()) @db.Uuid
+  missionServiceId String         @db.Uuid
+  missionService   MissionService @relation(fields: [missionServiceId], references: [id])
+  code             String
+  name             String
+  instruction      String
+  mandatory        Boolean
+  maxSizeMb        Int            @default(2)
+  allowedTypes     String[]       @default(["application/pdf", "image/jpeg", "image/png"])
+  minPages         Int?
+  maxPages         Int?
+  sortOrder        Int
+
+  documents ApplicationDocument[]
+
+  @@unique([missionServiceId, code])
+}
+
+/// Running number per Mission + service + year [BR-A4-07]; incremented inside a transaction.
+model ApplicationCounter {
+  missionCode String
+  serviceCode String
+  year        Int
+  lastNumber  Int    @default(0)
+
+  @@id([missionCode, serviceCode, year])
+}
+
+// ───────────────────────── Applications ─────────────────────────
+
+model Application {
+  id                    String            @id @default(uuid()) @db.Uuid
+  applicationNo         String            @unique
+  applicantId           String            @db.Uuid
+  applicant             User              @relation("ApplicantApplications", fields: [applicantId], references: [id])
+  missionId             String            @db.Uuid
+  mission               Mission           @relation(fields: [missionId], references: [id])
+  serviceId             String            @db.Uuid
+  service               Service           @relation(fields: [serviceId], references: [id])
+  missionServiceId      String            @db.Uuid
+  missionService        MissionService    @relation(fields: [missionServiceId], references: [id])
+  status                ApplicationStatus @default(SAVED)
+  currentVersion        Int               @default(1)
+  assignedOfficerId     String?           @db.Uuid
+  assignedOfficer       User?             @relation("AssignedOfficer", fields: [assignedOfficerId], references: [id])
+  feeAmountAtSubmission Decimal?          @db.Decimal(10, 2)
+  feeCurrency           String?
+  submittedAt           DateTime?
+  decidedAt             DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  /// Soft delete for drafts [BR-A6-03, BR-A4-08]
+  deletedAt             DateTime?
+
+  versions      ApplicationVersion[]
+  documents     ApplicationDocument[]
+  statusHistory StatusHistory[]
+  objections    Objection[]
+  decisions     Decision[]
+  receipts      Receipt[]
+  appointments  Appointment[]
+  notes         InternalNote[]
+
+  @@index([applicantId, updatedAt])
+  @@index([assignedOfficerId, status])
+  @@index([missionId, status])
+}
+
+model ApplicationVersion {
+  id            String      @id @default(uuid()) @db.Uuid
+  applicationId String      @db.Uuid
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  versionNo     Int
+  formData      Json        @default("{}")
+  createdAt     DateTime    @default(now())
+  submittedAt   DateTime?
+  /// Objection this version answers (for resubmissions)
+  objectionId   String?     @db.Uuid
+
+  @@unique([applicationId, versionNo])
+}
+
+model ApplicationDocument {
+  id                String              @id @default(uuid()) @db.Uuid
+  applicationId     String              @db.Uuid
+  application       Application         @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  versionNo         Int
+  requirementId     String              @db.Uuid
+  requirement       DocumentRequirement @relation(fields: [requirementId], references: [id])
+  fileId            String              @db.Uuid
+  file              StoredFile          @relation(fields: [fileId], references: [id])
+  /// Version in which this document was replaced (null = still current)
+  replacedInVersion Int?
+  createdAt         DateTime            @default(now())
+
+  @@index([applicationId, versionNo])
+}
+
+model StoredFile {
+  id           String     @id @default(uuid()) @db.Uuid
+  ownerUserId  String     @db.Uuid
+  owner        User       @relation(fields: [ownerUserId], references: [id])
+  originalName String
+  /// Random key in the storage backend (Vercel Blob in production)
+  storedName   String     @unique
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  pages        Int?
+  scanStatus   ScanStatus @default(PENDING)
+  createdAt    DateTime   @default(now())
+
+  documents ApplicationDocument[]
+  receipts  Receipt[]
+}
+
+/// Insert-only trail of every status change [SOW §6, BR-O3-07]
+model StatusHistory {
+  id              String             @id @default(uuid()) @db.Uuid
+  applicationId   String             @db.Uuid
+  application     Application        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  fromStatus      ApplicationStatus?
+  toStatus        ApplicationStatus
+  actorUserId     String?            @db.Uuid
+  actor           User?              @relation(fields: [actorUserId], references: [id])
+  actorRole       String
+  publicRemarks   String?
+  internalRemarks String?
+  ip              String?
+  at              DateTime           @default(now())
+
+  @@index([applicationId, at])
+}
+
+model Objection {
+  id               String      @id @default(uuid()) @db.Uuid
+  applicationId    String      @db.Uuid
+  application      Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  round            Int
+  officerId        String      @db.Uuid
+  officer          User        @relation(fields: [officerId], references: [id])
+  remarks          String
+  internalRemarks  String?
+  /// Field ids flagged for correction
+  flaggedFields    Json        @default("[]")
+  /// Requirement codes flagged for correction
+  flaggedDocuments Json        @default("[]")
+  raisedAt         DateTime    @default(now())
+  resolvedAt       DateTime?
+
+  @@unique([applicationId, round])
+}
+
+model Decision {
+  id              String       @id @default(uuid()) @db.Uuid
+  applicationId   String       @db.Uuid
+  application     Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type            DecisionType
+  reasonCode      String?
+  remarks         String?
+  internalRemarks String?
+  officerId       String       @db.Uuid
+  officer         User         @relation(fields: [officerId], references: [id])
+  at              DateTime     @default(now())
+}
+
+model InternalNote {
+  id            String      @id @default(uuid()) @db.Uuid
+  applicationId String      @db.Uuid
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  officerId     String      @db.Uuid
+  text          String
+  at            DateTime    @default(now())
+}
+
+model Receipt {
+  id            String        @id @default(uuid()) @db.Uuid
+  applicationId String        @db.Uuid
+  application   Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type          ReceiptType
+  fileId        String?       @db.Uuid
+  file          StoredFile?   @relation(fields: [fileId], references: [id])
+  qrToken       String        @unique
+  status        ReceiptStatus @default(VALID)
+  issuedAt      DateTime      @default(now())
+  downloadCount Int           @default(0)
+}
+
+// ───────────────────────── Booking ─────────────────────────
+
+model SlotTemplate {
+  id          String  @id @default(uuid()) @db.Uuid
+  missionId   String  @db.Uuid
+  mission     Mission @relation(fields: [missionId], references: [id])
+  /// ISO weekday 1 (Mon) … 7 (Sun)
+  weekday     Int
+  /// "09:30" in Mission local time
+  startTime   String
+  endTime     String
+  slotMinutes Int
+  capacity    Int
+}
+
+model SlotBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  missionId String   @db.Uuid
+  mission   Mission  @relation(fields: [missionId], references: [id])
+  date      DateTime @db.Date
+  startTime String?
+  endTime   String?
+  reason    String
+}
+
+/// One row per bookable slot; locked with SELECT … FOR UPDATE while booking [BR-A9-04].
+model SlotCounter {
+  missionId String   @db.Uuid
+  slotStart DateTime
+  booked    Int      @default(0)
+  capacity  Int
+
+  @@id([missionId, slotStart])
+}
+
+model Appointment {
+  id              String            @id @default(uuid()) @db.Uuid
+  applicationId   String            @db.Uuid
+  application     Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  missionId       String            @db.Uuid
+  mission         Mission           @relation(fields: [missionId], references: [id])
+  slotStart       DateTime
+  slotEnd         DateTime
+  status          AppointmentStatus @default(BOOKED)
+  rescheduleCount Int               @default(0)
+  createdAt       DateTime          @default(now())
+
+  @@index([missionId, slotStart])
+}
+
+// ───────────────────────── Content & config ─────────────────────────
+
+model Notice {
+  id        String    @id @default(uuid()) @db.Uuid
+  /// null = portal-wide
+  missionId String?   @db.Uuid
+  mission   Mission?  @relation(fields: [missionId], references: [id])
+  title     String
+  body      String
+  important Boolean   @default(false)
+  startsAt  DateTime
+  expiresAt DateTime?
+}
+
+model StandardRemark {
+  id       String  @id @default(uuid()) @db.Uuid
+  category String
+  text     String
+  active   Boolean @default(true)
+}
+
+model RejectionReason {
+  id     String  @id @default(uuid()) @db.Uuid
+  code   String  @unique
+  text   String
+  active Boolean @default(true)
+}
+
+model EmailTemplate {
+  id       String @id @default(uuid()) @db.Uuid
+  event    String @unique
+  subject  String
+  html     String
+  text     String
+}
+
+model EmailLog {
+  id            String      @id @default(uuid()) @db.Uuid
+  to            String
+  template      String
+  event         String
+  applicationId String?     @db.Uuid
+  status        EmailStatus @default(QUEUED)
+  attempts      Int         @default(0)
+  lastError     String?
+  sentAt        DateTime?
+  createdAt     DateTime    @default(now())
+}
+
+/// Key/value settings for [CONFIG] items that are not in .env
+model Setting {
+  key   String @id
+  value Json
+}
+
+/// Insert-only [BR-S4-01]: UPDATE/DELETE privileges are revoked from the app DB role in a migration.
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  role      String?
+  missionId String?  @db.Uuid
+  action    String
+  entity    String
+  entityId  String?
+  oldValue  Json?
+  newValue  Json?
+  ip        String?
+  userAgent String?
+  at        DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId, at])
+}

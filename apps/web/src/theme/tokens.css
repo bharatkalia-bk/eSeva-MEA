@@ -1,0 +1,94 @@
+/* Design tokens – PRD §4.2 / DESIGN_SPEC §2.
+   ⚠ DBIM Blue key/main values must be verified against DBIM Figure 1 before release. */
+:root {
+  /* DBIM primary colour group: Blue */
+  --blue-key: #162f6a;
+  --blue-main: #214aab;
+  --blue-tint-border: #dce4f3;
+  --blue-tint-bg: #fafbfe;
+  --blue-tint-soft: #e9eef8;
+  --blue-line: #bfcdef;
+  --blue-date-border: #c9d6f0;
+  --blue-divider-on-key: #2d4a8f;
+  --blue-sep-on-key: #8da0cf;
+  --blue-btn-border-on-key: #4a62a0;
+  --workspace-bg: #f9fafd;
+  --card-gradient: linear-gradient(135deg, #162f6a 0%, #214aab 100%);
+  --sidebar-gradient: linear-gradient(180deg, #162f6a 0%, #214aab 100%);
+
+  /* DBIM functional palette */
+  --white: #ffffff;
+  --linen: #ebeaea;
+  --text: #150202;
+  --text-body-soft: #3d3d3d;
+  --text-muted: #606060;
+  --grey-01: #c6c6c6;
+  --grey-02: #8e8e8e;
+  --input-border: #98a2b3;
+  --footer-text: #e4e8ee;
+
+  /* DBIM status colours */
+  --success: #198754;
+  --success-bg: #d1e7dd;
+  --success-text: #0f5132;
+  --warning: #ffc107;
+  --warning-bg: #fff3cd;
+  --warning-text: #664d03;
+  --error: #dc3545;
+  --error-bg: #f8d7da;
+  --error-text: #842029;
+  --info: #0d6efd;
+  --info-bg: #cfe2ff;
+  --info-text: #084298;
+
+  /* Focus ring (WCAG 2.4.7) */
+  --focus-outline: 3px solid #150202;
+  --focus-halo: 0 0 0 5px #bfcdef;
+
+  /* Type */
+  --font: 'Noto Sans', system-ui, sans-serif;
+  --font-hi: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+
+  /* Shape */
+  --r-card: 12px;
+  --r-ctrl: 8px;
+
+  /* Tricolour */
+  --saffron: #ff9933;
+  --india-green: #138808;
+}
+
+/* High-contrast theme (UtilityBar toggle): black background, white text, yellow links. */
+.hc {
+  --blue-key: #000000;
+  --blue-main: #000000;
+  --blue-tint-border: #ffffff;
+  --blue-tint-bg: #000000;
+  --blue-tint-soft: #000000;
+  --blue-line: #ffffff;
+  --blue-date-border: #ffffff;
+  --blue-divider-on-key: #ffffff;
+  --blue-sep-on-key: #ffffff;
+  --blue-btn-border-on-key: #ffffff;
+  --workspace-bg: #000000;
+  --card-gradient: #000000;
+  --sidebar-gradient: #000000;
+  --white: #000000;
+  --linen: #ffffff;
+  --text: #ffffff;
+  --text-body-soft: #ffffff;
+  --text-muted: #ffffff;
+  --grey-01: #ffffff;
+  --input-border: #ffffff;
+  --footer-text: #ffffff;
+  --success-bg: #000000;
+  --success-text: #7dff9b;
+  --warning-bg: #000000;
+  --warning-text: #ffff00;
+  --error-bg: #000000;
+  --error-text: #ff8a8a;
+  --info-bg: #000000;
+  --info-text: #9cc8ff;
+  --focus-outline: 3px solid #ffff00;
+  --focus-halo: 0 0 0 5px #000000;
+}

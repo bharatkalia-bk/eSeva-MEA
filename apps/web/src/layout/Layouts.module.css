@@ -1,0 +1,88 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.publicMain {
+  flex: 1;
+  background: var(--white);
+}
+.portalBody {
+  flex: 1;
+  display: flex;
+  position: relative;
+}
+.sidebarWrap {
+  flex: 0 0 250px;
+  width: 250px;
+}
+.portalMain {
+  flex: 1;
+  min-width: 0;
+  background: var(--workspace-bg);
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.menuButton {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--blue-main);
+  border-radius: var(--r-ctrl);
+  background: var(--white);
+  color: var(--blue-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scrim {
+  display: none;
+}
+.panel {
+  background: var(--white);
+  border: 1px solid var(--linen);
+  border-radius: var(--r-card);
+  padding: 22px;
+  min-width: 0;
+}
+
+/* 768–1279px and below: sidebar becomes a drawer */
+@media (max-width: 1279px) {
+  .menuButton {
+    display: inline-flex;
+  }
+  .sidebarWrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 800;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+    overflow-y: auto;
+  }
+  .sidebarOpen {
+    transform: none;
+    visibility: visible;
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 790;
+    background: rgb(21 2 2 / 0.45);
+  }
+}
+@media (max-width: 767px) {
+  .portalMain {
+    padding: 16px;
+  }
+  .panel {
+    padding: 16px;
+  }
+}

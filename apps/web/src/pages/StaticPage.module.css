@@ -1,0 +1,21 @@
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 28px 48px;
+}
+.breadcrumb {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.placeholder {
+  padding: 16px;
+  border: 1px dashed var(--grey-02);
+  border-radius: var(--r-ctrl);
+  color: var(--text-muted);
+}

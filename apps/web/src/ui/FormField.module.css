@@ -1,0 +1,84 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.req {
+  color: var(--error-text);
+}
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+.control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--grey-02);
+  border-radius: var(--r-ctrl);
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--text);
+  background: var(--white);
+}
+.control:disabled,
+.control[readonly] {
+  background: var(--workspace-bg);
+  color: var(--text-muted);
+}
+.select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23150202' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.hasError .control {
+  border: 2px solid var(--error);
+}
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--error-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}
+.count {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+.checkField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.checkRow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9375rem;
+}
+.checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--blue-main);
+}

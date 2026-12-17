@@ -1,57 +1,66 @@
 # eSeva MEA Portal
 
-**eSeva MEA** is a web portal project for delivering citizen services online — one place where users can find a service, apply for it, upload documents, and track the status of their request.
+**eSeva (SEWA) – Indian Consular Services System**: a portal where applicants register, apply for a consular service at an Indian Mission abroad, upload documents, respond to objections and book an appointment, and where Mission officers review and decide applications.
 
-> **Status:** early development. This repository currently contains project documentation only; the application code is coming next.
+> **Status:** Phase 0 of 8 – setup and design system. See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
+>
+> This is an independent build. Demo deployments are not the official MEA portal.
 
-## Goals
+## Stack
 
-- **Single window for services** — list available services with clear eligibility, required documents and fees.
-- **Online applications** — fill in forms, upload supporting documents and submit without visiting an office.
-- **Status tracking** — follow each application from submission to completion with a reference number.
-- **Accessible and mobile-friendly** — usable on any device, with support for multiple languages.
-- **Secure by design** — protect personal data and documents end to end.
-
-## Planned features
-
-| Area | Feature |
+| Layer | Choice |
 | --- | --- |
-| Citizens | Registration and sign-in, profile, service catalogue, application forms, document upload, status tracking, notifications |
-| Staff | Application queue, document verification, approve / reject with remarks, reports |
-| Admin | Manage services and forms, user roles and permissions, audit log |
-
-## Project structure
+| Web | React 18 + TypeScript, Vite, React Router, TanStack Query, React Hook Form + Zod, CSS Modules with design tokens |
+| API | NestJS + TypeScript, Prisma 7 + PostgreSQL |
+| Shared | `packages/shared` – statuses, workflow transitions, validation schemas |
+| Tests | Vitest, Supertest, Playwright + axe-core |
+| Hosting | Vercel (static web + serverless API), Neon PostgreSQL, Vercel Blob |
 
 ```
-eSeva-MEA/
-└── README.md      Project overview (this file)
+apps/web         React app  (http://localhost:5173)
+apps/api         NestJS API (http://localhost:3000/api/v1)
+packages/shared  Shared types and rules
+design/          Approved dashboard design, design spec, MEA logo
+e2e/             Playwright end-to-end and accessibility tests
+api/index.js     Vercel function entry for the API
 ```
 
-The structure will grow as the frontend, backend and database are added.
+## Run locally
 
-## Getting started
+Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/bharatkalia-bk/eSeva-MEA.git
-cd eSeva-MEA
+npm install
+cp .env.example apps/api/.env      # then set DATABASE_URL
+npm run dev                        # web on :5173, API on :3000
 ```
 
-Setup and run instructions will be added here once the application code is in place.
+Database (from Phase 1 on):
 
-## Roadmap
+```bash
+npm run db:migrate -w @eseva/api   # create tables
+npm run seed                       # masters, officers, slots, notices
+SEED_DEMO=true npm run seed        # plus the demo applicant
+```
 
-- [ ] Choose the tech stack (frontend, backend, database)
-- [ ] Design the service catalogue and application data model
-- [ ] Build citizen registration and sign-in
-- [ ] Build application forms with document upload
-- [ ] Build status tracking and notifications
-- [ ] Build the staff and admin dashboards
-- [ ] Add tests, security review and deployment
+Use `docker-compose up` if you want Postgres and Mailpit in Docker; otherwise point `DATABASE_URL` at Neon.
 
-## Contributing
+## Tests
 
-Contributions are welcome. Open an issue to discuss a change, or fork the repository and send a pull request.
+```bash
+npm test             # unit + API tests
+npm run test:e2e     # Playwright + axe (starts the web app)
+```
 
-## Disclaimer
+## Build phases (PRD §14)
 
-This is an independent project and is not an official government website.
+| Phase | Deliverable | Status |
+| --- | --- | --- |
+| 0 | Monorepo, data model, seed, tokens, shell components, `/styleguide` | ✅ |
+| 1 | Landing page, register, activate, login, password reset, captcha, session timeout | |
+| 2 | Complete profile, My Profile, applicant dashboard | |
+| 3 | Apply wizard, documents, submit, auto-assignment, emails, My Applications | |
+| 4 | Officer dashboard, queue, review screen, objection / approve / reject | |
+| 5 | Objection loop: respond, versions, compare | |
+| 6 | Appointment booking, receipts with QR, verification page | |
+| 7 | Hardening: accessibility, security, responsive, full test suite | |

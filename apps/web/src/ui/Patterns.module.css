@@ -1,0 +1,95 @@
+.actionItem {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--blue-tint-border);
+  background: var(--blue-tint-bg);
+  border-radius: 10px;
+  padding: 14px;
+}
+.actionText {
+  flex: 1;
+  min-width: 0;
+}
+.actionTitle {
+  font-weight: 600;
+}
+.actionDetail {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.actionBtn {
+  flex: none;
+}
+@media (max-width: 639px) {
+  .actionItem {
+    flex-wrap: wrap;
+  }
+  .actionBtn {
+    width: 100%;
+  }
+  .actionBtn > * {
+    width: 100%;
+  }
+}
+
+.notice {
+  display: flex;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--linen);
+}
+.notice:first-child {
+  border-top: 0;
+}
+.dateBlock {
+  width: 46px;
+  flex: none;
+  text-align: center;
+  border: 1px solid var(--blue-date-border);
+  border-radius: 8px;
+  overflow: hidden;
+  align-self: flex-start;
+}
+.month {
+  background: var(--blue-key);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 0;
+}
+.day {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 2px 0;
+}
+.noticeText {
+  min-width: 0;
+}
+.noticeHead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.noticeTitle {
+  font-size: 0.875rem;
+}
+.important {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--blue-key);
+  background: var(--blue-tint-soft);
+  border-radius: 10px;
+  padding: 1px 8px;
+}
+.noticeBody {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-body-soft);
+}
+:global(.hc) .important {
+  border: 1px solid #fff;
+}

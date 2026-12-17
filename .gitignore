@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+storage/
+*.log
+.vercel
+playwright-report/
+test-results/
+apps/api/src/generated/
+.DS_Store

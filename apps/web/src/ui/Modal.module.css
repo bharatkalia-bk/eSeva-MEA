@@ -1,0 +1,62 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgb(21 2 2 / 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.panel {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  background: var(--white);
+  border-radius: var(--r-card);
+  border-top: 6px solid var(--blue-main);
+  box-shadow: 0 20px 50px rgb(21 2 2 / 0.25);
+}
+.warning {
+  border-top-color: var(--warning);
+}
+.danger {
+  border-top-color: var(--error);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 22px 0;
+}
+.title {
+  flex: 1;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.close {
+  background: none;
+  border: 0;
+  padding: 4px;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+}
+.body {
+  padding: 12px 22px 18px;
+  font-size: 0.9375rem;
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--linen);
+  background: var(--workspace-bg);
+  border-radius: 0 0 var(--r-card) var(--r-card);
+}
+:global(.hc) .panel {
+  border: 2px solid #fff;
+}

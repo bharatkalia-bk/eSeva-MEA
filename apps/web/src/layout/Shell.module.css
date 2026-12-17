@@ -1,0 +1,243 @@
+.govStrip {
+  height: 5px;
+  background: linear-gradient(90deg, var(--saffron) 0 33.3%, #fff 33.3% 66.6%, var(--india-green) 66.6%);
+}
+
+.demoBanner {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-bottom: 1px solid var(--warning);
+  font-size: 0.8125rem;
+  padding: 6px 28px;
+  text-align: center;
+}
+
+/* Utility bar */
+.utilityBar {
+  background: var(--blue-key);
+  color: #fff;
+  font-size: 0.8125rem;
+  padding: 7px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.utilityActions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.onKeyLink,
+.onKeyLink:hover {
+  color: #fff;
+}
+.sep {
+  color: var(--blue-sep-on-key);
+}
+.utilBtn {
+  background: none;
+  border: 1px solid var(--blue-btn-border-on-key);
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 8px;
+  font: inherit;
+  cursor: pointer;
+  min-height: 24px;
+}
+.utilBtn[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.16);
+  border-color: #fff;
+}
+.langBtn {
+  background: none;
+  color: #fff;
+  border: 0;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 0.8125rem;
+  border-radius: 4px;
+  cursor: pointer;
+  min-height: 24px;
+}
+.langActive {
+  background: #fff;
+  color: var(--blue-key);
+  font-weight: 600;
+}
+
+/* Header */
+.header {
+  background: var(--white);
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 4px solid var(--blue-line);
+}
+.logoLink {
+  display: block;
+  border-radius: 4px;
+}
+.logo {
+  height: 58px;
+  width: auto;
+  display: block;
+}
+:global(.hc) .logo {
+  background: #fff;
+  padding: 2px;
+}
+.divider {
+  width: 1px;
+  height: 44px;
+  background: var(--linen);
+}
+.titleBlock {
+  line-height: 1.25;
+}
+.title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.subtitle {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.headerRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--sidebar-gradient);
+  color: #fff;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-ctrl);
+  color: #fff;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+.navItem:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.navActive,
+.navActive:hover {
+  background: #fff;
+  color: var(--blue-key);
+  font-weight: 700;
+}
+.navLabel {
+  flex: 1;
+}
+.navBadge {
+  background: var(--blue-line);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 1px 8px;
+}
+.support {
+  margin-top: auto;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.supportLink,
+.supportLink:hover {
+  color: #fff;
+  font-weight: 600;
+}
+/* High contrast: global ".hc a" makes links yellow, so the active pill needs black text */
+:global(.hc) a.navActive,
+:global(.hc) a.navActive:hover {
+  background: #ffff00;
+  color: #000 !important;
+}
+:global(.hc) .navBadge {
+  background: #000;
+  color: #fff;
+  border: 1px solid #fff;
+}
+:global(.hc) a.navActive .navBadge {
+  border-color: #000;
+}
+:global(.hc) .sidebar {
+  border-right: 2px solid #fff;
+}
+
+/* Footer */
+.footer {
+  background: var(--blue-key);
+  color: var(--footer-text);
+  padding: 22px 28px;
+  font-size: 0.8125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.footerNav {
+  display: flex;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+}
+.footerLink,
+.footerLink:hover {
+  color: #fff;
+}
+.footerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  border-top: 1px solid var(--blue-divider-on-key);
+  padding-top: 12px;
+  line-height: 1.6;
+}
+.footerRight {
+  text-align: right;
+}
+@media (max-width: 767px) {
+  .footerRight {
+    text-align: left;
+  }
+  .utilityBar,
+  .header,
+  .footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .divider {
+    display: none;
+  }
+  .logo {
+    height: 48px;
+  }
+}

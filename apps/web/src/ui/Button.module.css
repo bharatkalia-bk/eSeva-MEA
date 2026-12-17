@@ -1,0 +1,77 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--r-ctrl);
+  border: 1.5px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sm {
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 0.875rem;
+}
+.primary {
+  background: var(--blue-main);
+  color: #fff;
+}
+.primary:hover {
+  background: var(--blue-key);
+  color: #fff;
+}
+.secondary {
+  background: var(--white);
+  color: var(--blue-main);
+  border-color: var(--blue-main);
+}
+.secondary:hover {
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+}
+.danger {
+  background: var(--error);
+  color: #fff;
+}
+.danger:hover {
+  background: var(--error-text);
+  color: #fff;
+}
+/* For the blue hero: white button with key-blue text, and a white outline variant */
+.onDark {
+  background: #fff;
+  color: var(--blue-key);
+}
+.onDark:hover {
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+}
+.onDarkOutline {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+}
+.onDarkOutline:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.disabled,
+.disabled:hover {
+  background: var(--grey-01);
+  color: var(--text-muted);
+  border-color: var(--grey-01);
+  cursor: not-allowed;
+}
+
+:global(.hc) .btn {
+  border-color: #fff;
+  color: #fff;
+}

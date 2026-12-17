@@ -1,0 +1,129 @@
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.step {
+  flex: 1 1 140px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--linen);
+  background: var(--white);
+  min-width: 0;
+}
+.marker {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border: 2px solid var(--grey-02);
+  color: var(--text-muted);
+  background: var(--white);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.detail {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.done .marker {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.done .label {
+  color: var(--success-text);
+}
+.current {
+  border-color: var(--blue-main);
+  background: var(--blue-tint-bg);
+  box-shadow: inset 0 -3px 0 var(--blue-main);
+}
+.current .marker {
+  background: var(--blue-main);
+  border-color: var(--blue-main);
+  color: #fff;
+}
+.current .label {
+  color: var(--blue-key);
+}
+.warning {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+.warning .marker {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: var(--text);
+}
+.warning .label {
+  color: var(--warning-text);
+}
+
+/* Journey bar */
+.journeyTitle {
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+}
+.journey {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+.jbar {
+  height: 6px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  background: var(--linen);
+}
+.jbar_done {
+  background: var(--success);
+}
+.jbar_warning {
+  background: var(--warning);
+}
+.jbar_current {
+  background: var(--blue-main);
+}
+.jdone {
+  color: var(--success-text);
+}
+.jwarn {
+  color: var(--warning-text);
+}
+.jcurrent {
+  color: var(--blue-key);
+}
+:global(.hc) .jbar {
+  border: 1px solid #fff;
+}
+@media (max-width: 767px) {
+  .journey {
+    grid-template-columns: 1fr !important;
+    text-align: left;
+  }
+}

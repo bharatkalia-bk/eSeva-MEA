@@ -1,0 +1,61 @@
+.chip {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  line-height: 1.3;
+}
+.neutral {
+  background: var(--linen);
+  color: var(--text-muted);
+}
+.info {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+.warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning);
+  font-weight: 700;
+  padding: 3px 10px;
+}
+.success {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.error {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+:global(.hc) .chip {
+  border-color: currentColor;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 1px 8px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.badge_soft {
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+}
+.badge_line {
+  background: var(--blue-line);
+  color: var(--text);
+}
+.badge_white {
+  background: #fff;
+  color: var(--blue-key);
+}
+:global(.hc) .badge {
+  border: 1px solid currentColor;
+}

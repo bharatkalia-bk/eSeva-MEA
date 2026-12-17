@@ -1,0 +1,89 @@
+.scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--blue-main);
+}
+.table thead th:first-child {
+  border-top-left-radius: 8px;
+}
+.table thead th:last-child {
+  border-top-right-radius: 8px;
+}
+.table td,
+.table tbody th {
+  font-size: 0.875rem;
+  color: var(--text);
+  padding: 12px;
+  border-bottom: 1px solid var(--linen);
+  text-align: left;
+  vertical-align: middle;
+}
+.table tbody th {
+  font-weight: 600;
+  background: var(--white);
+}
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--grey-01);
+  border-radius: var(--r-ctrl);
+}
+:global(.hc) .table thead th {
+  border-bottom: 2px solid #fff;
+}
+
+/* < 768px: rows become stacked cards (PRD §4.4) */
+@media (max-width: 767px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td,
+  .table tbody th {
+    display: block;
+    width: 100%;
+  }
+  .table tr {
+    border: 1px solid var(--linen);
+    border-radius: var(--r-ctrl);
+    margin-bottom: 12px;
+    padding: 6px 0;
+  }
+  .table td,
+  .table tbody th {
+    display: grid;
+    grid-template-columns: minmax(110px, 40%) 1fr;
+    gap: 10px;
+    border-bottom: 0;
+    padding: 6px 14px;
+  }
+  .table td::before,
+  .table tbody th::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+}

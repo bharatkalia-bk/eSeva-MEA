@@ -1,0 +1,82 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* A- / A / A+ change this (87.5% / 100% / 112.5%) */
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+a {
+  color: var(--blue-main);
+}
+a:hover {
+  color: var(--blue-key);
+}
+
+:lang(hi) {
+  font-family: var(--font-hi);
+}
+
+/* Visible keyboard focus on every focusable element (WCAG 2.4.7) */
+:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-halo);
+  border-radius: 4px;
+}
+
+/* main receives focus from the skip link; no ring needed for a programmatic target */
+main:focus {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* High contrast: links yellow, everything else follows the .hc tokens */
+.hc a,
+.hc a:hover {
+  color: #ffff00 !important;
+}
+.hc body,
+.hc {
+  background: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
