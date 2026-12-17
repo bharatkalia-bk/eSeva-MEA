@@ -91,7 +91,7 @@ export class PublicController {
     return {
       id: ms.id,
       service: { id: ms.service.id, code: ms.service.code, name: ms.service.name, description: ms.service.description, eligibility: ms.service.eligibility },
-      mission: { id: ms.mission.id, code: ms.mission.code, name: ms.mission.name, address: ms.mission.address, workingHours: ms.mission.workingHours, timezone: ms.mission.timezone },
+      mission: { id: ms.mission.id, countryId: ms.mission.countryId, code: ms.mission.code, name: ms.mission.name, city: ms.mission.city, address: ms.mission.address, workingHours: ms.mission.workingHours, timezone: ms.mission.timezone },
       feeAmount: Number(ms.feeAmount),
       feeCurrency: ms.feeCurrency,
       approvalLevels: ms.approvalLevels,

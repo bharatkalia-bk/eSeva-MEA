@@ -8,6 +8,9 @@ import { DevOutbox } from './pages/DevOutbox';
 import { Landing } from './pages/landing/Landing';
 import { NotFound, StaticPage } from './pages/staticPages';
 import { Styleguide } from './pages/Styleguide';
+import { ApplicationDetail } from './applications/ApplicationDetail';
+import { MyApplications } from './applications/MyApplications';
+import { ApplyDraft, ApplyNew } from './apply/ApplyPage';
 import { Dashboard } from './dashboard/Dashboard';
 import { HelpFaqs, LoginHistory, NoticesPage } from './dashboard/MorePages';
 import { MyProfile, ProfileComplete } from './profile/ProfilePages';
@@ -41,12 +44,13 @@ export function App() {
         <Route path="/profile" element={applicant(<MyProfile />)} />
         <Route path="/login-history" element={applicant(<LoginHistory />, true)} />
         <Route path="/notices" element={applicant(<NoticesPage />)} />
-        <Route path="/apply" element={applicant(<ApplicantPhasePage title="Apply for a Service" phase={3} />)} />
-        <Route path="/applications" element={applicant(<ApplicantPhasePage title="My Applications" phase={3} />)} />
+        <Route path="/apply" element={applicant(<ApplyNew />)} />
+        <Route path="/apply/:id" element={applicant(<ApplyDraft />)} />
+        <Route path="/applications" element={applicant(<MyApplications />)} />
         <Route path="/appointments" element={applicant(<ApplicantPhasePage title="Appointments" phase={6} />)} />
         <Route path="/receipts" element={applicant(<ApplicantPhasePage title="Receipts & Downloads" phase={6} />)} />
         <Route path="/help-faqs" element={applicant(<HelpFaqs />, true)} />
-        <Route path="/applications/:id" element={applicant(<ApplicantPhasePage title="Application details" phase={3} />)} />
+        <Route path="/applications/:id" element={applicant(<ApplicationDetail />)} />
         <Route path="/applications/:id/respond" element={applicant(<ApplicantPhasePage title="Respond to objection" phase={5} />)} />
         <Route path="/applications/:id/book" element={applicant(<ApplicantPhasePage title="Book appointment" phase={6} />)} />
 

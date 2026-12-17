@@ -1,0 +1,236 @@
+.breadcrumb {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.h1 {
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+.h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.sub {
+  margin: 4px 0 8px;
+  color: var(--text-muted);
+}
+.muted {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* Tabs as links */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--linen);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  font-weight: 600;
+}
+.tab:hover {
+  color: var(--blue-main);
+}
+.tabActive {
+  border-bottom-color: var(--blue-main);
+  color: var(--blue-key);
+}
+.count {
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+  border-radius: 10px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+.resultCount {
+  margin: 16px 0 10px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.rowActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Detail */
+.detailHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.downloadLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.objection {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-radius: 10px;
+}
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+.tlItem {
+  display: flex;
+  gap: 12px;
+}
+.tlDot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue-main);
+  margin-top: 4px;
+  box-shadow: 0 0 0 4px var(--blue-tint-soft);
+}
+.tlTitle {
+  font-weight: 700;
+}
+.tlRemarks {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--warning);
+  background: var(--warning-bg);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9375rem;
+}
+.tabsInline {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--linen);
+  margin-bottom: 14px;
+}
+.tabBtn {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.tabBtnActive {
+  border-bottom-color: var(--blue-main);
+  color: var(--blue-key);
+}
+.tabPanel:focus-visible {
+  outline-offset: 4px;
+}
+.detailSection + .detailSection {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linen);
+}
+.dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+}
+.dl dt {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.dl dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.docList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.docList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--linen);
+}
+.linkBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--blue-main);
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+}
+@media (max-width: 1023px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .filters,
+  .dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

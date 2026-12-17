@@ -260,7 +260,7 @@ function ActionFor({ item }: { item: ActionItem }) {
         />
       );
     case 'APPOINTMENT_BOOKED': {
-      const when = new Date(item.slotStart).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: item.timezone, timeZoneName: 'short' });
+      const when = new Date(item.slotStart).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: item.timezone, timeZoneName: 'short' });
       return (
         <ActionRow
           icon="calendar"
@@ -281,7 +281,7 @@ function ActionFor({ item }: { item: ActionItem }) {
           title={`Not submitted yet – ${item.service}`}
           detail={`${item.applicationNo} · ${item.mission} · the draft is deleted in ${item.daysLeft} day${item.daysLeft === 1 ? '' : 's'} if not submitted`}
           action={
-            <ButtonLink to={`/apply?draft=${item.applicationId}`} size="sm" aria-label={`Submit to Mission: ${item.applicationNo}`}>
+            <ButtonLink to={`/apply/${item.applicationId}`} size="sm" aria-label={`Submit to Mission: ${item.applicationNo}`}>
               Submit to Mission
             </ButtonLink>
           }

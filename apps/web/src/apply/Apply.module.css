@@ -1,0 +1,469 @@
+.breadcrumb {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.h1 {
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+.h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.h2:focus {
+  outline: none;
+}
+.h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.h4 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin: 0;
+}
+.muted {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.note {
+  margin: 0;
+}
+.appNoBadge {
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.span2 {
+  grid-column: 1 / -1;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.actionsBetween {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--linen);
+  padding-top: 16px;
+}
+
+/* Step 1 – service information panel */
+.infoPanel {
+  border: 1px solid var(--blue-tint-border);
+  background: var(--blue-tint-bg);
+  border-radius: var(--r-card);
+  padding: 20px 22px;
+}
+.infoPanel p {
+  margin: 6px 0 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 14px 0 0;
+}
+.facts dt,
+.factsRow dt {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.facts dd,
+.factsRow dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.factsRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 10px 0 0;
+}
+.instructions {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--blue-main);
+  background: var(--white);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9375rem;
+}
+.docList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9375rem;
+}
+.docList li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.tagMandatory,
+.tagOptional {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.tagMandatory {
+  background: var(--blue-key);
+  color: #fff;
+}
+.tagOptional {
+  background: var(--linen);
+  color: var(--text-muted);
+}
+
+/* Step 2 – form */
+.applicantCard {
+  border: 1px solid var(--linen);
+  background: var(--workspace-bg);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+}
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.fieldset {
+  border: 1px solid var(--linen);
+  border-radius: 10px;
+  padding: 14px 18px 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.radioGroup {
+  border: 0;
+  padding: 12px 14px;
+  margin: 0;
+  background: var(--blue-tint-bg);
+  border-radius: var(--r-ctrl);
+}
+.smallLegend {
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.radios {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.radio input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue-main);
+}
+.flagged {
+  border-radius: var(--r-ctrl);
+  outline: 2px solid var(--warning);
+  outline-offset: 4px;
+  background: var(--warning-bg);
+}
+.objection {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-radius: 10px;
+}
+
+/* Step 3 – documents */
+.infoBox {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--info);
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-radius: var(--r-ctrl);
+}
+.infoBox p {
+  margin: 0;
+}
+.infoBox svg {
+  flex: none;
+  margin-top: 2px;
+}
+.counter {
+  margin: 0;
+  font-size: 1rem;
+}
+.uploadList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.uploadCard {
+  border: 1px solid var(--linen);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.uploaded {
+  border-color: var(--success);
+  background: #f6fbf8;
+}
+.uploadHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.flagNote {
+  margin: 4px 0 0;
+  color: var(--warning-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.dropZone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 2px dashed var(--grey-02);
+  border-radius: var(--r-ctrl);
+  padding: 16px;
+  color: var(--text-muted);
+}
+.dropOver {
+  border-color: var(--blue-main);
+  background: var(--blue-tint-bg);
+}
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--success-text);
+}
+.fileName {
+  flex: 1;
+  min-width: 180px;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.fileActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--linen);
+  overflow: hidden;
+}
+.progress div {
+  height: 8px;
+  background: var(--blue-main);
+  transition: width 0.15s;
+}
+.uploadError {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--error-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.viewer iframe {
+  width: 100%;
+  height: min(70vh, 720px);
+  border: 1px solid var(--linen);
+  border-radius: var(--r-ctrl);
+}
+
+/* Step 4 – review */
+.reviewSection {
+  border: 1px solid var(--linen);
+  border-radius: 10px;
+}
+.reviewSummary {
+  cursor: pointer;
+  padding: 12px 16px;
+}
+.reviewTitle {
+  font-weight: 700;
+}
+.reviewSection[open] .reviewSummary {
+  border-bottom: 1px solid var(--linen);
+}
+.reviewBody {
+  padding: 4px 16px 14px;
+}
+.reviewEdit {
+  margin-top: 12px;
+}
+.reviewDocs {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reviewDocs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.linkBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--blue-main);
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+}
+.feeBox {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--blue-tint-soft);
+  color: var(--blue-key);
+}
+
+/* Step 5 – submitted */
+.success {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 20px;
+  border: 2px solid var(--success);
+  background: var(--success-bg);
+  border-radius: var(--r-card);
+  margin-bottom: 18px;
+}
+.successIcon {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.successTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--success-text);
+}
+.bigNo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 6px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.nextList {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+}
+.downloadLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+:global(.hc) .infoPanel,
+:global(.hc) .uploadCard,
+:global(.hc) .reviewSection {
+  border: 2px solid #fff;
+}
+:global(.hc) .uploaded {
+  background: #000;
+}
+
+@media (max-width: 1023px) {
+  .grid3,
+  .factsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .grid2,
+  .grid3,
+  .facts,
+  .factsRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .success {
+    flex-direction: column;
+  }
+}

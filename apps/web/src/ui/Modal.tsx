@@ -13,6 +13,7 @@ type Props = {
   /** Set false for dialogs that must be answered (e.g. session timeout) */
   dismissible?: boolean;
   tone?: 'default' | 'warning' | 'danger';
+  wide?: boolean;
 };
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -21,7 +22,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
  * Modal (PRD §4.3): role="dialog", aria-modal, focus trapped inside,
  * Esc closes, focus returns to the element that opened it.
  */
-export function Modal({ open, title, onClose, children, footer, dismissible = true, tone = 'default' }: Props) {
+export function Modal({ open, title, onClose, children, footer, dismissible = true, tone = 'default', wide }: Props) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -65,7 +66,7 @@ export function Modal({ open, title, onClose, children, footer, dismissible = tr
   if (!open) return null;
   return createPortal(
     <div className={styles.backdrop} onMouseDown={(e) => dismissible && e.target === e.currentTarget && onClose()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={`${styles.panel} ${styles[tone]}`}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={`${styles.panel} ${styles[tone]} ${wide ? styles.wide : ''}`}>
         <div className={styles.head}>
           <h2 id={titleId} className={styles.title}>
             {title}

@@ -60,3 +60,6 @@
 :global(.hc) .panel {
   border: 2px solid #fff;
 }
+.wide {
+  width: min(960px, 100%);
+}

@@ -638,3 +638,10 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([userId, at])
 }
+
+/// File bytes for STORAGE_DRIVER=database (default on Vercel in this phase, DECISIONS.md D32).
+model FileBlob {
+  storedName String   @id
+  data       Bytes
+  createdAt  DateTime @default(now())
+}
