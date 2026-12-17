@@ -6,7 +6,13 @@ import { PrismaClient } from './generated/prisma/client.js';
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor() {
     // Small pool: on Vercel every warm function instance holds its own connections
-    super({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 }) });
+    super({
+      adapter: new PrismaPg(
+        { connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 },
+        // Own schema, same as migrations (prisma.config.ts)
+        { schema: process.env.DB_SCHEMA || 'eseva' },
+      ),
+    });
   }
 
   async onModuleDestroy() {
