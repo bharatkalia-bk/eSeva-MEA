@@ -122,7 +122,7 @@ describe('apply → submit → auto-assign (demo steps 7–11)', () => {
     const dash = (await web.get('/api/v1/dashboard')).body;
     expect(dash.summary).toMatchObject({ total: 1, underProcess: 1 });
     expect(dash.recent[0]).toMatchObject({ applicationNo, status: 'ASSIGNED' });
-    expect(dash.recent[0].submittedOn).toBe(new Date().toISOString().slice(0, 10));
+    expect(Math.abs(new Date(dash.recent[0].submittedOn).getTime() - Date.now())).toBeLessThan(5 * 60_000);
   });
 
   it('is locked after submit: no edits, uploads, deletion or second submit', async () => {

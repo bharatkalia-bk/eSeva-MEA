@@ -13,7 +13,8 @@ import { Table } from '../ui/Table';
 import { useToast } from '../ui/Toast';
 import styles from './Applications.module.css';
 
-const fmt = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+/** Timestamps are shown as dates in the user's own time zone. */
+const fmt = (iso: string) => (iso.length === 10 ? new Date(`${iso}T00:00:00`) : new Date(iso)).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 /** My Applications `/applications` (PRD §7.9). */
 export function MyApplications() {

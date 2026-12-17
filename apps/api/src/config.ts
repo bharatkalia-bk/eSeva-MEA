@@ -32,6 +32,11 @@ export const config = {
   captchaMinutes: num('CAPTCHA_MINUTES', 5),
   trackMaxFailures: num('TRACK_MAX_FAILURES', 5),
   trackBlockMinutes: num('TRACK_BLOCK_MINUTES', 15),
+  /** Booking (PRD §7.12, F5): window shown, notice needed to book, cut-off for changes, reschedule limit */
+  bookingWindowDays: num('BOOKING_WINDOW_DAYS', 30),
+  bookingLeadHours: num('BOOKING_LEAD_HOURS', 24),
+  appointmentChangeCutoffHours: num('APPOINTMENT_CHANGE_CUTOFF_HOURS', 24),
+  maxReschedules: num('MAX_RESCHEDULES', 2),
   /** "smtp" sends real mail; "outbox" only records it (shown on /dev/outbox when enabled) */
   mailTransport: str('MAIL_TRANSPORT', process.env.SMTP_HOST && process.env.SMTP_HOST !== 'localhost' ? 'smtp' : 'outbox'),
   smtp: {

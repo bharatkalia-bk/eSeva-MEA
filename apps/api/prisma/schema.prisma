@@ -500,6 +500,9 @@ model Receipt {
   status        ReceiptStatus @default(VALID)
   issuedAt      DateTime      @default(now())
   downloadCount Int           @default(0)
+  /// Appointment receipts: the appointment they confirm (a reschedule issues a new receipt)
+  appointmentId String?       @db.Uuid
+  appointment   Appointment?  @relation(fields: [appointmentId], references: [id])
 }
 
 // ───────────────────────── Booking ─────────────────────────
@@ -548,6 +551,7 @@ model Appointment {
   status          AppointmentStatus @default(BOOKED)
   rescheduleCount Int               @default(0)
   createdAt       DateTime          @default(now())
+  receipts        Receipt[]
 
   @@index([missionId, slotStart])
 }

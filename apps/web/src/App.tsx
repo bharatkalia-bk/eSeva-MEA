@@ -14,10 +14,12 @@ import { ApplicationDetail } from './applications/ApplicationDetail';
 import { MyApplications } from './applications/MyApplications';
 import { ApplyDraft, ApplyNew } from './apply/ApplyPage';
 import { Respond } from './apply/Respond';
+import { AppointmentsPage, ReceiptsPage } from './booking/AppointmentsReceipts';
+import { BookPage } from './booking/BookPage';
 import { Dashboard } from './dashboard/Dashboard';
 import { HelpFaqs, LoginHistory, NoticesPage } from './dashboard/MorePages';
 import { MyProfile, ProfileComplete } from './profile/ProfilePages';
-import { ApplicantPhasePage, OfficerPhasePage } from './portal/Portals';
+import { OfficerPhasePage } from './portal/Portals';
 import { OfficerDashboard } from './officer/OfficerDashboard';
 import { OfficerAppointments, OfficerQueue } from './officer/OfficerQueue';
 // The review screen carries the PDF viewer (pdf.js): load it only when an officer opens an application
@@ -54,12 +56,12 @@ export function App() {
         <Route path="/apply" element={applicant(<ApplyNew />)} />
         <Route path="/apply/:id" element={applicant(<ApplyDraft />)} />
         <Route path="/applications" element={applicant(<MyApplications />)} />
-        <Route path="/appointments" element={applicant(<ApplicantPhasePage title="Appointments" phase={6} />)} />
-        <Route path="/receipts" element={applicant(<ApplicantPhasePage title="Receipts & Downloads" phase={6} />)} />
+        <Route path="/appointments" element={applicant(<AppointmentsPage />)} />
+        <Route path="/receipts" element={applicant(<ReceiptsPage />)} />
         <Route path="/help-faqs" element={applicant(<HelpFaqs />, true)} />
         <Route path="/applications/:id" element={applicant(<ApplicationDetail />)} />
         <Route path="/applications/:id/respond" element={applicant(<Respond />)} />
-        <Route path="/applications/:id/book" element={applicant(<ApplicantPhasePage title="Book appointment" phase={6} />)} />
+        <Route path="/applications/:id/book" element={applicant(<BookPage />)} />
 
         {/* Officer portal */}
         <Route path="/officer/dashboard" element={officer(<OfficerDashboard />)} />

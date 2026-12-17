@@ -57,7 +57,7 @@ export class OfficerService {
     service: { name: string };
     applicant: { applicantProfile: { firstName: string; surname: string | null; passportNo: string } | null };
     statusHistory: { toStatus: ApplicationStatus; at: Date }[];
-  }): OfficerQueueItem {
+  }, tz: string): OfficerQueueItem {
     const received = this.received(a.statusHistory);
     const last = a.statusHistory[a.statusHistory.length - 1];
     return {
@@ -67,7 +67,7 @@ export class OfficerService {
       passportMasked: maskPassport(a.applicant.applicantProfile?.passportNo ?? ''),
       service: a.service.name,
       receivedOn: received?.toISOString() ?? null,
-      lastAction: last ? `${STATUS_LABEL[last.toStatus]} · ${last.at.toISOString().slice(0, 10)}` : '',
+      lastAction: last ? `${STATUS_LABEL[last.toStatus]} · ${last.at.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: tz })}` : '',
       daysWaiting: PENDING.includes(a.status) ? daysSince(received) : 0,
       status: a.status,
     };
@@ -95,7 +95,7 @@ export class OfficerService {
     monthStart.setUTCDate(1);
     monthStart.setUTCHours(0, 0, 0, 0);
     const decidedThisMonth = (s: ApplicationStatus) => apps.filter((a) => a.status === s && a.decidedAt && a.decidedAt >= monthStart).length;
-    const items = this.sortQueue(apps.map((a) => this.queueItem(a)));
+    const items = this.sortQueue(apps.map((a) => this.queueItem(a, o.mission.timezone)));
     const pending = items.filter((i) => PENDING.includes(i.status));
     const bucket = (lo: number, hi: number) => pending.filter((i) => i.daysWaiting >= lo && i.daysWaiting <= hi).length;
 
@@ -137,10 +137,10 @@ export class OfficerService {
   }
 
   async queue(userId: string, q: { tab?: string; q?: string; serviceId?: string; from?: string; to?: string }): Promise<OfficerQueue> {
-    await this.officer(userId);
+    const o = await this.officer(userId);
     const tab = (q.tab && q.tab in OFFICER_TABS ? q.tab : 'new') as OfficerTab;
     const apps = await this.assigned(userId);
-    const all = apps.map((a) => ({ a, item: this.queueItem(a) }));
+    const all = apps.map((a) => ({ a, item: this.queueItem(a, o.mission.timezone) }));
     const counts = Object.fromEntries(
       Object.entries(OFFICER_TABS).map(([k, t]) => [k, t.statuses ? all.filter(({ a }) => (t.statuses as readonly string[]).includes(a.status)).length : all.length]),
     ) as Record<OfficerTab, number>;
@@ -329,24 +329,10 @@ export class OfficerService {
       await tx.decision.create({ data: { applicationId: id, type: 'APPROVED', remarks: b.remarks || null, internalRemarks: b.internalRemarks || null, officerId: userId } });
     });
     const p = app.applicant.applicantProfile;
-    const { pdf, receipt } = await this.receipts.issue(id, 'ACKNOWLEDGEMENT', (qrToken) => ({
-      title: 'Acknowledgement Receipt',
-      applicationNo: app.applicationNo,
-      applicantName: [p?.firstName, p?.surname].filter(Boolean).join(' '),
-      passportNo: p?.passportNo ?? '',
-      service: app.service.name,
-      mission: app.mission.name,
-      rows: [
-        ['Approval date', now.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric', timeZone: app.mission.timezone })],
-        ['Approving authority', `${o.designation}, ${app.mission.name}`],
-        ['Fee payable at the Mission', `${app.feeCurrency ?? ''} ${app.feeAmountAtSubmission ?? ''}`.trim()],
-      ],
-      notes: ['Book an appointment on eSeva and bring the original documents and the fee to the Mission.'],
-      qrToken,
-    }));
+    const { pdf, receipt } = await this.receipts.issue(id, 'ACKNOWLEDGEMENT');
     await this.audit.record({ action: 'APPROVED', entity: 'Application', entityId: id, userId, role: 'OFFICER', missionId: app.missionId, newValue: { receipt: receipt.id }, client });
     const attachment = { filename: `Acknowledgement-${app.applicationNo.replace(/\//g, '-')}.pdf`, content: pdf, contentType: 'application/pdf' };
-    await this.mail.send('APPROVED_APPLICANT', app.applicant.email, { ...this.vars(app), name: p?.firstName ?? '', link: `${config.appBaseUrl}/applications/${id}/book` }, { applicationId: id, attachments: [attachment] });
+    await this.mail.send('APPROVED_APPLICANT', app.applicant.email, { ...this.vars(app), name: p?.firstName ?? '', link: `${config.appBaseUrl}/applications/${id}/book`, verifyUrl: `${config.appBaseUrl}/verify/${receipt.qrToken}` }, { applicationId: id, attachments: [attachment] });
     await this.mail.send('APPROVED_OFFICER', o.user.email, { ...this.vars(app), name: o.fullName.split(' ')[0] }, { applicationId: id });
     return { status: 'APPROVED' as const, receiptId: receipt.id };
   }
@@ -400,6 +386,12 @@ export class OfficerService {
           status: a.status,
         })),
     };
+  }
+
+  async verifyTarget(userId: string, token: string) {
+    const r = /^[A-Za-z0-9_-]{10,64}$/.test(token) ? await this.prisma.receipt.findUnique({ where: { qrToken: token }, include: { application: true } }) : null;
+    if (!r || r.application.assignedOfficerId !== userId) throw notFound('Not one of your applications.');
+    return { applicationId: r.applicationId };
   }
 
   standardRemarks() {

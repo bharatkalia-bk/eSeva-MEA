@@ -1,4 +1,5 @@
 import type { FormData, FormSchema } from './forms';
+import type { AppointmentInfo } from './booking';
 import type { ApplicationStatus } from './status';
 
 /** My Applications tabs (PRD §7.9). */
@@ -90,6 +91,8 @@ export type ApplicationDetail = {
   /** Latest objection (public remarks only) when status is OBJECTION_RAISED */
   objection: { raisedAt: string; remarks: string; flaggedFields: string[]; flaggedDocuments: string[] } | null;
   receipts: { id: string; type: 'ACKNOWLEDGEMENT' | 'APPOINTMENT'; fileId: string | null; issuedAt: string; status: 'VALID' | 'SUPERSEDED' | 'CANCELLED' }[];
+  /** The booked appointment, if any (PRD §7.12) */
+  appointment: AppointmentInfo | null;
 };
 
 /** Days before an unsubmitted draft is deleted, and when the reminder is sent [BR-A4-08, CONFIG]. */

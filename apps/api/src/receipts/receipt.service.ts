@@ -1,4 +1,6 @@
-import { Global, Injectable, Module } from '@nestjs/common';
+import { Controller, Get, Global, Injectable, Module, Param, ParseUUIDPipe, Res, UseGuards } from '@nestjs/common';
+import { localTime, zoneName, type ReceiptsByApplication } from '@eseva/shared';
+import type { Response } from 'express';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,6 +10,10 @@ import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import { config } from '../config.js';
 import { randomToken } from '../common/crypto.js';
+import { notFound } from '../common/http.js';
+import { AuthModule } from '../auth/auth.controller.js';
+import { AuthGuard, CurrentUser, Roles } from '../auth/auth.guard.js';
+import type { AuthUser } from '../auth/session.service.js';
 import { StorageService } from '../files/storage.service.js';
 import { PrismaService } from '../prisma.service.js';
 
@@ -80,7 +86,9 @@ export async function receiptPdf(c: ReceiptContent): Promise<Buffer> {
   });
 }
 
-/** Issues and stores receipts (Receipt + StoredFile rows). */
+const fullDate = (d: Date, tz: string) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz });
+
+/** Builds receipt content from the database, issues and stores receipts, and serves (duplicate) downloads. */
 @Injectable()
 export class ReceiptService {
   constructor(
@@ -88,10 +96,63 @@ export class ReceiptService {
     private readonly storage: StorageService,
   ) {}
 
-  async issue(applicationId: string, type: 'ACKNOWLEDGEMENT' | 'APPOINTMENT', build: (qrToken: string) => ReceiptContent) {
+  /** Receipt content (PRD §7.13). Rebuilt from stored data, so a re-download shows the same facts and QR. */
+  async content(r: { type: 'ACKNOWLEDGEMENT' | 'APPOINTMENT'; applicationId: string; appointmentId: string | null; qrToken: string }, duplicate = false): Promise<ReceiptContent> {
+    const app = await this.prisma.application.findUniqueOrThrow({
+      where: { id: r.applicationId },
+      include: {
+        service: true,
+        mission: true,
+        applicant: { include: { applicantProfile: true } },
+        decisions: { where: { type: 'APPROVED' }, orderBy: { at: 'desc' }, take: 1, include: { officer: { include: { officerProfile: true } } } },
+        documents: { where: { replacedInVersion: null }, include: { requirement: true } },
+      },
+    });
+    const p = app.applicant.applicantProfile;
+    const tz = app.mission.timezone;
+    const fee = `${app.feeCurrency ?? ''} ${app.feeAmountAtSubmission ?? ''}`.trim();
+    const base = {
+      applicationNo: app.applicationNo,
+      applicantName: [p?.firstName, p?.surname].filter(Boolean).join(' '),
+      passportNo: p?.passportNo ?? '',
+      service: app.service.name,
+      mission: app.mission.name,
+      qrToken: r.qrToken,
+      duplicate,
+    };
+    if (r.type === 'ACKNOWLEDGEMENT') {
+      const d = app.decisions[0];
+      return {
+        ...base,
+        title: 'Acknowledgement Receipt',
+        rows: [
+          ['Approval date', d ? d.at.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric', timeZone: tz }) : ''],
+          ['Approving authority', `${d?.officer.officerProfile?.designation ?? 'Consular Officer'}, ${app.mission.name}`],
+          ['Fee payable at the Mission', fee],
+        ],
+        notes: ['Book an appointment on eSeva and bring the original documents and the fee to the Mission.'],
+      };
+    }
+    const a = await this.prisma.appointment.findUniqueOrThrow({ where: { id: r.appointmentId! } });
+    const time = `${localTime(a.slotStart, tz)} – ${localTime(a.slotEnd, tz)} ${zoneName(a.slotStart, tz)}`;
+    const docs = [...new Set(app.documents.map((x) => x.requirement.name))];
+    return {
+      ...base,
+      title: 'Appointment Receipt',
+      rows: [
+        ['Appointment date', fullDate(a.slotStart, tz)],
+        ['Time (Mission local time)', time],
+        ['Mission address', app.mission.address],
+        ['Fee payable at the Mission', fee],
+      ],
+      notes: ['Bring this receipt, your passport, the fee, and the originals of:', ...docs.map((n) => `   ${n}`)],
+    };
+  }
+
+  async issue(applicationId: string, type: 'ACKNOWLEDGEMENT' | 'APPOINTMENT', appointmentId: string | null = null) {
     const app = await this.prisma.application.findUniqueOrThrow({ where: { id: applicationId } });
     const qrToken = randomToken(18);
-    const pdf = await receiptPdf(build(qrToken));
+    const pdf = await receiptPdf(await this.content({ type, applicationId, appointmentId, qrToken }));
     const storedName = randomUUID().replace(/-/g, '');
     await this.storage.put(storedName, pdf);
     const file = await this.prisma.storedFile.create({
@@ -106,11 +167,62 @@ export class ReceiptService {
         scanStatus: 'CLEAN',
       },
     });
-    const receipt = await this.prisma.receipt.create({ data: { applicationId, type, fileId: file.id, qrToken, status: 'VALID' } });
+    const receipt = await this.prisma.receipt.create({ data: { applicationId, type, fileId: file.id, qrToken, status: 'VALID', appointmentId } });
     return { receipt, pdf, file };
+  }
+
+  /** Receipts & Downloads (PRD §7.13): grouped by application, newest first. */
+  async list(userId: string): Promise<ReceiptsByApplication> {
+    const apps = await this.prisma.application.findMany({
+      where: { applicantId: userId, deletedAt: null, receipts: { some: {} } },
+      include: { service: true, receipts: { orderBy: { issuedAt: 'desc' } } },
+      orderBy: { updatedAt: 'desc' },
+    });
+    return apps.map((a) => ({
+      applicationId: a.id,
+      applicationNo: a.applicationNo,
+      service: a.service.name,
+      status: a.status,
+      receipts: a.receipts.map((r) => ({ id: r.id, type: r.type, status: r.status, issuedAt: r.issuedAt.toISOString(), downloads: r.downloadCount })),
+    }));
+  }
+
+  /**
+   * Download for the owner: the stored original the first time, then a copy marked "DUPLICATE" with the same QR
+   * code [BR-A8-03, BR-A9-08]. Cancelled or superseded receipts are marked too, so they cannot pass as valid.
+   */
+  async download(userId: string, id: string) {
+    const r = await this.prisma.receipt.findUnique({ where: { id }, include: { application: true, file: true } });
+    if (!r || r.application.applicantId !== userId) throw notFound('Receipt not found.');
+    const first = r.downloadCount === 0 && r.status === 'VALID' && r.file;
+    const pdf = first ? await this.storage.get(r.file!.storedName) : await receiptPdf(await this.content(r, true));
+    await this.prisma.receipt.update({ where: { id }, data: { downloadCount: { increment: 1 } } });
+    const name = `${r.type === 'ACKNOWLEDGEMENT' ? 'Acknowledgement' : 'Appointment'}-${r.application.applicationNo.replace(/\//g, '-')}${first ? '' : '-duplicate'}.pdf`;
+    return { pdf, name };
+  }
+}
+
+@Controller('receipts')
+@UseGuards(AuthGuard)
+@Roles('APPLICANT')
+export class ReceiptsController {
+  constructor(private readonly receipts: ReceiptService) {}
+
+  @Get()
+  list(@CurrentUser() u: AuthUser) {
+    return this.receipts.list(u.userId);
+  }
+
+  @Get(':id/download')
+  async download(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string, @Res() res: Response) {
+    const { pdf, name } = await this.receipts.download(u.userId, id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(pdf);
   }
 }
 
 @Global()
-@Module({ providers: [ReceiptService], exports: [ReceiptService] })
+@Module({ imports: [AuthModule], controllers: [ReceiptsController], providers: [ReceiptService], exports: [ReceiptService] })
 export class ReceiptModule {}

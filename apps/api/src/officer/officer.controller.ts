@@ -58,6 +58,12 @@ export class OfficerController {
     return this.officer.appointments(u.userId, date);
   }
 
+  /** QR scanned by a logged-in officer: open the review page if the application is theirs [BR-O4-07]. */
+  @Get('verify/:token')
+  async verify(@CurrentUser() u: AuthUser, @Param('token') token: string) {
+    return this.officer.verifyTarget(u.userId, token);
+  }
+
   @Get('standard-remarks')
   remarks() {
     return this.officer.standardRemarks();

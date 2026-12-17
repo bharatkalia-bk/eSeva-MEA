@@ -74,6 +74,15 @@ export function ApplicationDetail() {
           </div>
         </div>
       )}
+      {app.appointment && (
+        <div className={styles.approved} role="note">
+          <Icon name="calendar" size={20} />
+          <div>
+            <strong>Appointment: {app.appointment.label}</strong> at {app.appointment.mission.name}, {app.appointment.mission.address}.{' '}
+            <Link to={`/applications/${app.id}/book`}>Manage appointment</Link>
+          </div>
+        </div>
+      )}
       {app.objection && (
         <div className={styles.objection} role="note">
           <Icon name="alert" size={20} />
@@ -185,9 +194,9 @@ export function ApplicationDetail() {
                         {r.type === 'ACKNOWLEDGEMENT' ? 'Acknowledgement receipt' : 'Appointment receipt'} · {new Date(r.issuedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                         {r.status !== 'VALID' && <span className={styles.muted}> ({r.status.toLowerCase()})</span>}
                       </span>
-                      {r.fileId && (
-                        <a href={`/api/v1/files/${r.fileId}`} target="_blank" rel="noopener noreferrer">
-                          Download (PDF)<span className="sr-only"> {r.type.toLowerCase()} receipt, opens in new tab</span>
+                      {(
+                        <a href={`/api/v1/receipts/${r.id}/download`}>
+                          Download (PDF)<span className="sr-only"> {r.type.toLowerCase()} receipt</span>
                         </a>
                       )}
                     </li>
@@ -206,5 +215,6 @@ function PrimaryAction({ app }: { app: Detail }) {
   if (app.status === 'SAVED') return <ButtonLink to={`/apply/${app.id}`}>Continue application</ButtonLink>;
   if (app.status === 'OBJECTION_RAISED') return <ButtonLink to={`/applications/${app.id}/respond`}>Respond to objection</ButtonLink>;
   if (app.status === 'APPROVED') return <ButtonLink to={`/applications/${app.id}/book`}>Book appointment</ButtonLink>;
+  if (app.status === 'APPOINTMENT_BOOKED') return <ButtonLink to={`/applications/${app.id}/book`} variant="secondary">Manage appointment</ButtonLink>;
   return null;
 }

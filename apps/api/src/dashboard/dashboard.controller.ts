@@ -15,7 +15,10 @@ import { AuthGuard, CurrentUser, Roles } from '../auth/auth.guard.js';
 import type { AuthUser } from '../auth/session.service.js';
 import { PrismaService } from '../prisma.service.js';
 
+/** Calendar dates (passport expiry, notice dates) */
 const iso = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
+/** Moments in time – the browser shows them as dates in the user's own time zone */
+const at = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 const OPEN: ApplicationStatus[] = ['SUBMITTED', 'ASSIGNED', 'UNDER_SCRUTINY', 'OBJECTION_RAISED', 'RESUBMITTED', 'APPROVED', 'APPOINTMENT_BOOKED'];
 
 /** Applicant dashboard data (PRD §7.7). Everything is computed from the applicant's own applications. */
@@ -92,8 +95,8 @@ export class DashboardService {
         id: a.id,
         applicationNo: a.applicationNo,
         service: a.service.name,
-        submittedOn: iso(a.submittedAt),
-        updatedOn: iso(a.updatedAt)!,
+        submittedOn: at(a.submittedAt),
+        updatedOn: at(a.updatedAt)!,
         status: a.status,
       })),
       notices: {
@@ -122,7 +125,7 @@ export class DashboardService {
 
     const steps: JourneyStep[] = [];
     const push = (label: string, _status: ApplicationStatus | null, done: boolean, current = false, warning = false, date?: Date) =>
-      steps.push({ label, state: warning ? 'warning' : current ? 'current' : done ? 'done' : 'pending', date: date ? iso(date)! : undefined });
+      steps.push({ label, state: warning ? 'warning' : current ? 'current' : done ? 'done' : 'pending', date: date ? at(date)! : undefined });
 
     push('Submitted', 'SUBMITTED', reached('SUBMITTED'), false, false, first('SUBMITTED'));
     push('Assigned', 'ASSIGNED', reached('ASSIGNED'), a.status === 'ASSIGNED', false, first('ASSIGNED'));

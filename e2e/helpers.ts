@@ -122,3 +122,12 @@ export async function openReview(officer: Page, applicationNo: string) {
   await expect(officer.getByRole('heading', { level: 1, name: applicationNo })).toBeVisible();
   await expect(officer.getByText('Under scrutiny').first()).toBeVisible();
 }
+
+/** A submitted application approved by its officer (API only); returns the applicant page's app and the officer page. */
+export async function approvedApplication(page: Page, browser: Browser) {
+  const app = await submittedApplication(page);
+  const officer = await officerFor(browser, app.applicationNo);
+  await officer.request.get(`/api/v1/officer/applications/${app.id}`);
+  expect((await call(officer, 'post', `/officer/applications/${app.id}/approve`, {})).status()).toBe(200);
+  return { app, officer };
+}

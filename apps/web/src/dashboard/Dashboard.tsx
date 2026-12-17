@@ -17,8 +17,10 @@ import styles from './Dashboard.module.css';
 
 export const useDashboard = () => useQuery({ queryKey: ['dashboard'], queryFn: () => get<DashboardData>('/dashboard') });
 
-const fmtDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const fmtShort = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+/** "YYYY-MM-DD" is a calendar date; a full timestamp is shown as a date in the user's own time zone. */
+const toDate = (iso: string) => (iso.length === 10 ? new Date(`${iso}T00:00:00`) : new Date(iso));
+const fmtDate = (iso: string) => toDate(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const fmtShort = (iso: string) => toDate(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 
 /** "15 Dec 2026, 18:40 IST" in the user's own time zone. */
 function fmtLogin(iso: string) {

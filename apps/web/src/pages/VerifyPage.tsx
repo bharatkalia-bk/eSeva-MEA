@@ -1,4 +1,6 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, get } from '../api/client';
 import { PublicLayout } from '../layout/Layouts';
@@ -12,6 +14,15 @@ export function VerifyPage() {
   const { token } = useParams();
   const q = useQuery({ queryKey: ['verify', token], queryFn: () => get<Result>(`/verify/${token}`), retry: false });
   const r = q.data;
+  const { me } = useAuth();
+  const navigate = useNavigate();
+  // An officer scanning the QR of one of their applications goes straight to the review page [BR-O4-07]
+  useEffect(() => {
+    if (me?.role !== 'OFFICER' || !token) return;
+    get<{ applicationId: string }>(`/officer/verify/${token}`)
+      .then((t) => navigate(`/officer/applications/${t.applicationId}`, { replace: true }))
+      .catch(() => undefined);
+  }, [me, token, navigate]);
   return (
     <PublicLayout>
       <div className={styles.wrap}>

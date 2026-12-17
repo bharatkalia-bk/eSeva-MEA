@@ -257,6 +257,12 @@ async function seedDemoApplicant(
       });
       from = to;
     }
+    if (d.status === 'APPOINTMENT_BOOKED') {
+      // A past visit (20 Nov 2026, 10:00–10:30 EST) so the demo "Appointment booked" application has its appointment
+      await prisma.appointment.create({
+        data: { applicationId: app.id, missionId: missionIds.WAS, slotStart: new Date('2026-11-20T15:00:00Z'), slotEnd: new Date('2026-11-20T15:30:00Z') },
+      });
+    }
     if (d.status === 'OBJECTION_RAISED') {
       await prisma.objection.create({
         data: {
@@ -271,14 +277,16 @@ async function seedDemoApplicant(
     }
   }
 
-  // Keep running numbers ahead of the demo applications
+  // Keep running numbers ahead of the demo applications – never move a counter back (the seed re-runs on every
+  // preview build, and real applications may already have used higher numbers)
   for (const svc of ['CRB', 'DRB', 'CRD']) {
     const max = Math.max(...demo.filter((d) => d.svc === svc).map((d) => d.no));
-    await prisma.applicationCounter.upsert({
-      where: { missionCode_serviceCode_year: { missionCode: 'WAS', serviceCode: svc, year: 2026 } },
-      update: { lastNumber: max },
-      create: { missionCode: 'WAS', serviceCode: svc, year: 2026, lastNumber: max },
-    });
+    const key = { missionCode: 'WAS', serviceCode: svc, year: 2026 };
+    const used = await prisma.application.findMany({ where: { applicationNo: { startsWith: `WAS/${svc}/2026/` } }, select: { applicationNo: true } });
+    const highest = Math.max(max, ...used.map((u) => Number(u.applicationNo.split('/').pop())));
+    const existing = await prisma.applicationCounter.findUnique({ where: { missionCode_serviceCode_year: key } });
+    if (!existing) await prisma.applicationCounter.create({ data: { ...key, lastNumber: highest } });
+    else if (existing.lastNumber < highest) await prisma.applicationCounter.update({ where: { missionCode_serviceCode_year: key }, data: { lastNumber: highest } });
   }
 }
 

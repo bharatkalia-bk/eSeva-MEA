@@ -7,3 +7,4 @@ export * from './dashboard';
 export * from './forms';
 export * from './applications';
 export * from './officer';
+export * from './booking';

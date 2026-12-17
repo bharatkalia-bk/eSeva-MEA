@@ -3,7 +3,7 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import { config } from '../config.js';
 import { PrismaService } from '../prisma.service.js';
 
-export type MailVars = Partial<Record<'name' | 'applicationNo' | 'service' | 'mission' | 'status' | 'remarks' | 'link' | 'code', string>>;
+export type MailVars = Partial<Record<'name' | 'applicationNo' | 'service' | 'mission' | 'status' | 'remarks' | 'link' | 'code' | 'when' | 'verifyUrl', string>>;
 export type MailAttachment = { filename: string; content: Buffer; contentType?: string };
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

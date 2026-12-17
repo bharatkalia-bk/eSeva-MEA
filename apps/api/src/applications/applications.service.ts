@@ -24,6 +24,7 @@ import { checkUpload, FileRejected } from '../files/file-check.js';
 import { StorageService } from '../files/storage.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma.service.js';
+import { appointmentInfo } from '../booking/booking.service.js';
 import { WorkflowService } from './workflow.service.js';
 
 const toDmy = (d: Date | null | undefined) => (d ? `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}` : '');
@@ -471,6 +472,9 @@ export class ApplicationsService {
         issuedAt: r.issuedAt.toISOString(),
         status: r.status,
       })),
+      appointment: await this.prisma.appointment
+        .findFirst({ where: { applicationId: app.id, status: 'BOOKED' }, include: { receipts: true } })
+        .then((a) => (a ? appointmentInfo(a, app) : null)),
     };
   }
 
@@ -517,8 +521,8 @@ export class ApplicationsService {
         applicationNo: r.applicationNo,
         service: r.service.name,
         mission: r.mission.name,
-        submittedOn: r.submittedAt?.toISOString().slice(0, 10) ?? null,
-        updatedOn: r.updatedAt.toISOString().slice(0, 10),
+        submittedOn: r.submittedAt?.toISOString() ?? null,
+        updatedOn: r.updatedAt.toISOString(),
         status: r.status,
         nextAction: nextActionFor(r.status),
       })),
