@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "eSeva REST API (NestJS + Prisma + PostgreSQL)",
+  "type": "module",
   "main": "dist/main.js",
   "scripts": {
     "dev": "tsc -p tsconfig.build.json && concurrently -k -n tsc,node \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch dist/main.js\"",

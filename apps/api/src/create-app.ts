@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import { AppModule } from './app.module';
+import { AppModule } from './app.module.js';
 
 /** Builds the Nest app with the settings shared by local dev and the Vercel function. */
 export async function createApp(): Promise<INestApplication> {

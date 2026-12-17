@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
-import { createApp } from './create-app';
+import { createApp } from './create-app.js';
 
 describe('GET /api/v1/health', () => {
   let app: INestApplication;
