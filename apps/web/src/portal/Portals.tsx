@@ -123,19 +123,6 @@ export function ProfileCompletePlaceholder() {
   );
 }
 
-export function OfficerHome() {
-  const { me } = useAuth();
-  return (
-    <OfficerPortal>
-      <ComingInPhase title={`${greeting()}, ${me?.firstName ?? ''}`} phase={4}>
-        <p>
-          You are logged in as {me?.designation} at {me?.mission?.name}. The officer dashboard and review screens arrive in Phase 4.
-        </p>
-      </ComingInPhase>
-    </OfficerPortal>
-  );
-}
-
 export function ApplicantPhasePage({ title, phase }: { title: string; phase: number }) {
   return (
     <ApplicantPortal>

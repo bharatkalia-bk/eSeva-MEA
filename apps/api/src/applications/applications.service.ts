@@ -352,6 +352,13 @@ export class ApplicationsService {
             flaggedDocuments: (objection.flaggedDocuments as string[]) ?? [],
           }
         : null,
+      receipts: (await this.prisma.receipt.findMany({ where: { applicationId: app.id }, orderBy: { issuedAt: 'desc' } })).map((r) => ({
+        id: r.id,
+        type: r.type,
+        fileId: r.fileId,
+        issuedAt: r.issuedAt.toISOString(),
+        status: r.status,
+      })),
     };
   }
 

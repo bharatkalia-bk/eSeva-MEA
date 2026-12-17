@@ -85,6 +85,7 @@ export type ApplicationDetail = {
   draftExpiresInDays: number | null;
   /** Latest objection (public remarks only) when status is OBJECTION_RAISED */
   objection: { raisedAt: string; remarks: string; flaggedFields: string[]; flaggedDocuments: string[] } | null;
+  receipts: { id: string; type: 'ACKNOWLEDGEMENT' | 'APPOINTMENT'; fileId: string | null; issuedAt: string; status: 'VALID' | 'SUPERSEDED' | 'CANCELLED' }[];
 };
 
 /** Days before an unsubmitted draft is deleted, and when the reminder is sent [BR-A4-08, CONFIG]. */

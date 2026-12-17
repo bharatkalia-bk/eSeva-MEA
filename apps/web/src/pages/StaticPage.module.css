@@ -19,3 +19,45 @@
   border-radius: var(--r-ctrl);
   color: var(--text-muted);
 }
+
+/* Receipt verification */
+.verify {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border-radius: var(--r-card);
+  border-left: 6px solid;
+  max-width: 640px;
+}
+.verify p {
+  margin: 0;
+}
+.verifyOk {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success-text);
+}
+.verifyBad {
+  background: var(--error-bg);
+  border-color: var(--error);
+  color: var(--error-text);
+}
+.verifyTitle {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.verifyDl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  color: var(--text);
+}
+.verifyDl dt {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.verifyDl dd {
+  margin: 0;
+}

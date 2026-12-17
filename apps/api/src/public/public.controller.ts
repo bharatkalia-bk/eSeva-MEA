@@ -130,6 +130,31 @@ export class PublicController {
    * Public tracker [F13, BR-F13-01..03]: application number + applicant DOB + captcha.
    * Shows only the status and Mission. POST (not GET) so the date of birth never appears in a URL.
    */
+  /** Receipt verification from the QR code [BR-A8-05, BR-A8-06]: masked name, status and Mission only. */
+  @Get('verify/:token')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  async verify(@Param('token') token: string) {
+    if (!/^[A-Za-z0-9_-]{10,64}$/.test(token)) throw notFound('This receipt could not be found.');
+    const r = await this.prisma.receipt.findUnique({
+      where: { qrToken: token },
+      include: { application: { include: { mission: true, service: true, applicant: { include: { applicantProfile: true } } } } },
+    });
+    if (!r) throw notFound('This receipt could not be found.');
+    const p = r.application.applicant.applicantProfile;
+    const mask = (w: string) => (w.length <= 2 ? `${w[0]}*` : `${w[0]}${'*'.repeat(Math.min(3, w.length - 2))}${w[w.length - 1]}`);
+    return {
+      valid: r.status === 'VALID',
+      receiptStatus: r.status,
+      type: r.type === 'ACKNOWLEDGEMENT' ? 'Acknowledgement Receipt' : 'Appointment Receipt',
+      applicationNo: r.application.applicationNo,
+      applicant: [p?.firstName, p?.surname].filter(Boolean).flatMap((n) => String(n).split(/\s+/)).map(mask).join(' '),
+      status: STATUS_LABEL[r.application.status],
+      service: r.application.service.name,
+      mission: r.application.mission.name,
+      issuedOn: r.issuedAt.toISOString().slice(0, 10),
+    };
+  }
+
   @Post('public/track')
   @HttpCode(200)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })

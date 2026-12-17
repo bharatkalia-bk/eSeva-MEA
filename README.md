@@ -2,7 +2,7 @@
 
 **eSeva (SEWA) – Indian Consular Services System**: a portal where applicants register, apply for a consular service at an Indian Mission abroad, upload documents, respond to objections and book an appointment, and where Mission officers review and decide applications.
 
-> **Status:** Phase 3 of 8 – apply, documents and submit. See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
+> **Status:** Phase 4 of 8 – officer review and decisions. See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
 >
 > This is an independent build. Demo deployments are not the official MEA portal.
 
@@ -61,7 +61,7 @@ npm run test:e2e     # Playwright + axe (starts the web app)
 | 1 | Landing page, register, activate, login, password reset, captcha, session timeout | ✅ |
 | 2 | Complete profile, My Profile, applicant dashboard | ✅ |
 | 3 | Apply wizard, documents, submit, auto-assignment, emails, My Applications | ✅ |
-| 4 | Officer dashboard, queue, review screen, objection / approve / reject | |
+| 4 | Officer dashboard, queue, review screen, objection / approve / reject | ✅ |
 | 5 | Objection loop: respond, versions, compare | |
 | 6 | Appointment booking, receipts with QR, verification page | |
 | 7 | Hardening: accessibility, security, responsive, full test suite | |

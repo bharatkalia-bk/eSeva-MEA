@@ -159,7 +159,7 @@ describe('seeded officer must change password on first login [BR-ST-06]', () => 
     const user = await prisma.user.create({
       data: { email, passwordHash: await bcrypt.hash('Officer@123', 4), role: 'OFFICER', status: 'ACTIVE', mustChangePassword: true },
     });
-    await prisma.officerProfile.create({ data: { userId: user.id, missionId: officer.missionId, fullName: 'Test Officer', designation: 'Consular Officer' } });
+    await prisma.officerProfile.create({ data: { userId: user.id, missionId: officer.missionId, fullName: 'Test Officer', designation: 'Consular Officer', active: false } });
 
     const web = client(app);
     const login = await web.post('/api/v1/auth/login', { email, password: 'Officer@123', ...CAPTCHA });

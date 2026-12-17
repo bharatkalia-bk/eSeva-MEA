@@ -128,3 +128,27 @@ export const CRB_FORM = {
   presentAddress: '1600 K Street NW, Washington DC 20006',
   permanentAddressIndia: '12 Mall Road, Pune, Maharashtra 411001',
 };
+
+/** Creates a draft, fills the CRB form, uploads all mandatory documents and submits it. */
+export async function submitCrb(web: ReturnType<typeof client>, prisma: PrismaService) {
+  const ms = await prisma.missionService.findFirstOrThrow({ where: { mission: { code: 'WAS' }, service: { code: 'CRB' } } });
+  const draft = (await web.post('/api/v1/applications', { missionServiceId: ms.id, formData: CRB_FORM })).body as { id: string; applicationNo: string };
+  const detail = (await web.get(`/api/v1/applications/${draft.id}`)).body as { requirements: { id: string; mandatory: boolean; name: string }[] };
+  for (const r of detail.requirements.filter((x) => x.mandatory)) {
+    await web.upload(`/api/v1/applications/${draft.id}/documents`, { requirementId: r.id }, { data: await samplePdf(r.name), name: `${r.name}.pdf` });
+  }
+  const res = await web.post(`/api/v1/applications/${draft.id}/submit`, { declaration: true });
+  if (res.status !== 200) throw new Error(`submit failed: ${JSON.stringify(res.body)}`);
+  return draft;
+}
+
+/** Logs in as the officer an application was assigned to (sets a known test password first). */
+export async function assignedOfficer(app: INestApplication, prisma: PrismaService, applicationId: string) {
+  const a = await prisma.application.findUniqueOrThrow({ where: { id: applicationId }, include: { assignedOfficer: true } });
+  const bcrypt = (await import('bcryptjs')).default;
+  await prisma.user.update({ where: { id: a.assignedOfficerId! }, data: { passwordHash: await bcrypt.hash('Officer@123', 4), mustChangePassword: false, failedLogins: 0, lockedUntil: null } });
+  const web = client(app);
+  const r = await web.post('/api/v1/auth/login', { email: a.assignedOfficer!.email, password: 'Officer@123', ...CAPTCHA });
+  if (r.status !== 200) throw new Error(`officer login failed: ${JSON.stringify(r.body)}`);
+  return { web, officerId: a.assignedOfficerId!, email: a.assignedOfficer!.email };
+}

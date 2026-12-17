@@ -234,3 +234,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.rejected,
+.approved {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 2px solid var(--error);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+.approved {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success-text);
+}

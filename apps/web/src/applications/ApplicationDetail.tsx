@@ -57,6 +57,23 @@ export function ApplicationDetail() {
         </div>
       </div>
 
+      {app.status === 'REJECTED' && (
+        <div className={styles.rejected} role="note">
+          <Icon name="crossCircle" size={20} />
+          <div>
+            <strong>Your application was rejected.</strong> {app.timeline.at(-1)?.remarks ? <>Reason: “{app.timeline.at(-1)?.remarks}”. </> : null}Rejection is final. You can submit a fresh
+            application with the corrected details. <Link to="/apply">Apply again</Link>
+          </div>
+        </div>
+      )}
+      {app.status === 'APPROVED' && (
+        <div className={styles.approved} role="note">
+          <Icon name="shieldCheck" size={20} />
+          <div>
+            <strong>Approved.</strong> Your acknowledgement receipt is under Receipts and was emailed to you. Book an appointment to visit the Mission with your original documents and the fee.
+          </div>
+        </div>
+      )}
       {app.objection && (
         <div className={styles.objection} role="note">
           <Icon name="alert" size={20} />
@@ -157,7 +174,26 @@ export function ApplicationDetail() {
                 })}
               </ul>
             )}
-            {tab === 'Receipts' && <p className={styles.muted}>Receipts appear here after the Mission approves your application and when you book an appointment.</p>}
+            {tab === 'Receipts' &&
+              (app.receipts.length === 0 ? (
+                <p className={styles.muted}>Receipts appear here after the Mission approves your application and when you book an appointment.</p>
+              ) : (
+                <ul className={styles.docList}>
+                  {app.receipts.map((r) => (
+                    <li key={r.id}>
+                      <span>
+                        {r.type === 'ACKNOWLEDGEMENT' ? 'Acknowledgement receipt' : 'Appointment receipt'} · {new Date(r.issuedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        {r.status !== 'VALID' && <span className={styles.muted}> ({r.status.toLowerCase()})</span>}
+                      </span>
+                      {r.fileId && (
+                        <a href={`/api/v1/files/${r.fileId}`} target="_blank" rel="noopener noreferrer">
+                          Download (PDF)<span className="sr-only"> {r.type.toLowerCase()} receipt, opens in new tab</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ))}
           </div>
         </Panel>
       </div>

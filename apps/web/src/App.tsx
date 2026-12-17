@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AuthProvider, RequireAuth } from './auth/AuthContext';
 import { Activate } from './pages/auth/Activate';
@@ -7,6 +8,7 @@ import { Register } from './pages/auth/Register';
 import { DevOutbox } from './pages/DevOutbox';
 import { Landing } from './pages/landing/Landing';
 import { NotFound, StaticPage } from './pages/staticPages';
+import { VerifyPage } from './pages/VerifyPage';
 import { Styleguide } from './pages/Styleguide';
 import { ApplicationDetail } from './applications/ApplicationDetail';
 import { MyApplications } from './applications/MyApplications';
@@ -14,7 +16,11 @@ import { ApplyDraft, ApplyNew } from './apply/ApplyPage';
 import { Dashboard } from './dashboard/Dashboard';
 import { HelpFaqs, LoginHistory, NoticesPage } from './dashboard/MorePages';
 import { MyProfile, ProfileComplete } from './profile/ProfilePages';
-import { ApplicantPhasePage, OfficerHome, OfficerPhasePage } from './portal/Portals';
+import { ApplicantPhasePage, OfficerPhasePage } from './portal/Portals';
+import { OfficerDashboard } from './officer/OfficerDashboard';
+import { OfficerAppointments, OfficerQueue } from './officer/OfficerQueue';
+// The review screen carries the PDF viewer (pdf.js): load it only when an officer opens an application
+const OfficerReview = lazy(() => import('./officer/OfficerReview').then((m) => ({ default: m.OfficerReview })));
 
 const applicant = (el: JSX.Element, allowIncompleteProfile = false) => (
   <RequireAuth role="APPLICANT" allowIncompleteProfile={allowIncompleteProfile}>
@@ -55,12 +61,14 @@ export function App() {
         <Route path="/applications/:id/book" element={applicant(<ApplicantPhasePage title="Book appointment" phase={6} />)} />
 
         {/* Officer portal */}
-        <Route path="/officer/dashboard" element={officer(<OfficerHome />)} />
-        <Route path="/officer/applications" element={officer(<OfficerPhasePage title="Applications" phase={4} />)} />
-        <Route path="/officer/appointments" element={officer(<OfficerPhasePage title="Appointments" phase={4} />)} />
+        <Route path="/officer/dashboard" element={officer(<OfficerDashboard />)} />
+        <Route path="/officer/applications" element={officer(<OfficerQueue />)} />
+        <Route path="/officer/applications/:id" element={officer(<Suspense fallback={<p role="status">Loading application…</p>}><OfficerReview /></Suspense>)} />
+        <Route path="/officer/appointments" element={officer(<OfficerAppointments />)} />
         <Route path="/officer/help" element={officer(<OfficerPhasePage title="Help" phase={4} />)} />
 
         {/* Footer policy pages */}
+        <Route path="/verify/:token" element={<VerifyPage />} />
         <Route path="/:slug" element={<StaticPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
