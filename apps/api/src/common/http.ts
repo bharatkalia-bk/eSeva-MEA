@@ -44,9 +44,15 @@ export class ZodPipe<T> implements PipeTransform {
 
 export type ClientInfo = { ip: string; userAgent: string };
 
+/**
+ * Client IP for audit and rate limits. On Vercel the platform sets x-real-ip / x-forwarded-for itself; anywhere else
+ * those headers can be forged by the caller, so the socket address is used unless TRUST_PROXY=true.
+ */
 export function clientInfo(req: Request): ClientInfo {
-  const fwd = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim();
-  return { ip: fwd || req.socket.remoteAddress || 'unknown', userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300) };
+  const behindProxy = !!process.env.VERCEL || process.env.TRUST_PROXY === 'true';
+  const header = (name: string) => (req.headers[name] as string | undefined)?.split(',')[0]?.trim();
+  const ip = (behindProxy ? header('x-real-ip') || header('x-forwarded-for') : undefined) || req.socket.remoteAddress || 'unknown';
+  return { ip, userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300) };
 }
 
 export const Client = createParamDecorator((_: unknown, ctx: ExecutionContext): ClientInfo => clientInfo(ctx.switchToHttp().getRequest()));

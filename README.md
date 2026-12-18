@@ -2,7 +2,7 @@
 
 **eSeva (SEWA) – Indian Consular Services System**: a portal where applicants register, apply for a consular service at an Indian Mission abroad, upload documents, respond to objections and book an appointment, and where Mission officers review and decide applications.
 
-> **Status:** Phase 6 of 8 – appointment booking and receipts. See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
+> **Status:** Phase 7 of 8 – hardening (all phases built). See [PRD.md](PRD.md) for the full requirements and [DECISIONS.md](DECISIONS.md) for choices made along the way.
 >
 > This is an independent build. Demo deployments are not the official MEA portal.
 
@@ -53,6 +53,14 @@ npm test             # unit + API tests
 npm run test:e2e     # Playwright + axe (starts the web app)
 ```
 
+### Test the production build locally
+
+```
+npm run build -w @eseva/web
+node scripts/serve-dist.mjs        # http://localhost:4173 with Vercel's headers (CSP), API proxied to :3000
+E2E_BASE_URL=http://localhost:4173 npx playwright test
+```
+
 ## Build phases (PRD §14)
 
 | Phase | Deliverable | Status |
@@ -64,4 +72,4 @@ npm run test:e2e     # Playwright + axe (starts the web app)
 | 4 | Officer dashboard, queue, review screen, objection / approve / reject | ✅ |
 | 5 | Objection loop: respond, versions, compare | ✅ |
 | 6 | Appointment booking, receipts with QR, verification page | ✅ |
-| 7 | Hardening: accessibility, security, responsive, full test suite | |
+| 7 | Hardening: accessibility, security, responsive, full test suite | ✅ |

@@ -15,7 +15,8 @@ import {
 import { put } from '../api/client';
 import { ErrorSummary, fieldId } from '../forms/FormKit';
 import { useApiForm } from '../forms/useApiForm';
-import { DateInput, DIAL_CODES } from '../pages/auth/AuthShell';
+import { DIAL_CODES } from '../forms/countries';
+import { DateInput } from '../pages/auth/AuthShell';
 import { Button } from '../ui/Button';
 import { FormField, Input, Select } from '../ui/FormField';
 import { Icon } from '../ui/Icon';

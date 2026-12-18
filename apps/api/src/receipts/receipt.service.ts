@@ -10,7 +10,8 @@ import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import { config } from '../config.js';
 import { randomToken } from '../common/crypto.js';
-import { notFound } from '../common/http.js';
+import { Client, notFound, type ClientInfo } from '../common/http.js';
+import { AuditService } from '../common/audit.service.js';
 import { AuthModule } from '../auth/auth.controller.js';
 import { AuthGuard, CurrentUser, Roles } from '../auth/auth.guard.js';
 import type { AuthUser } from '../auth/session.service.js';
@@ -94,6 +95,7 @@ export class ReceiptService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Receipt content (PRD §7.13). Rebuilt from stored data, so a re-download shows the same facts and QR. */
@@ -191,12 +193,13 @@ export class ReceiptService {
    * Download for the owner: the stored original the first time, then a copy marked "DUPLICATE" with the same QR
    * code [BR-A8-03, BR-A9-08]. Cancelled or superseded receipts are marked too, so they cannot pass as valid.
    */
-  async download(userId: string, id: string) {
+  async download(userId: string, id: string, client: ClientInfo) {
     const r = await this.prisma.receipt.findUnique({ where: { id }, include: { application: true, file: true } });
     if (!r || r.application.applicantId !== userId) throw notFound('Receipt not found.');
     const first = r.downloadCount === 0 && r.status === 'VALID' && r.file;
     const pdf = first ? await this.storage.get(r.file!.storedName) : await receiptPdf(await this.content(r, true));
     await this.prisma.receipt.update({ where: { id }, data: { downloadCount: { increment: 1 } } });
+    await this.audit.record({ action: first ? 'RECEIPT_DOWNLOADED' : 'RECEIPT_DUPLICATE_DOWNLOADED', entity: 'Receipt', entityId: id, userId, role: 'APPLICANT', missionId: r.application.missionId, client });
     const name = `${r.type === 'ACKNOWLEDGEMENT' ? 'Acknowledgement' : 'Appointment'}-${r.application.applicationNo.replace(/\//g, '-')}${first ? '' : '-duplicate'}.pdf`;
     return { pdf, name };
   }
@@ -214,8 +217,8 @@ export class ReceiptsController {
   }
 
   @Get(':id/download')
-  async download(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string, @Res() res: Response) {
-    const { pdf, name } = await this.receipts.download(u.userId, id);
+  async download(@CurrentUser() u: AuthUser, @Param('id', new ParseUUIDPipe()) id: string, @Client() c: ClientInfo, @Res() res: Response) {
+    const { pdf, name } = await this.receipts.download(u.userId, id, c);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
     res.setHeader('Cache-Control', 'no-store');

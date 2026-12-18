@@ -117,7 +117,7 @@
   border-top: 1px solid var(--linen);
   font-size: 0.875rem;
   font-weight: 600;
-  background: #f8fafd;
+  background: var(--blue-tint-bg);
 }
 .panelHead {
   display: flex;

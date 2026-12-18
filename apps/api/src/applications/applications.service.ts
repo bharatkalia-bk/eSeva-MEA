@@ -25,6 +25,7 @@ import { StorageService } from '../files/storage.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma.service.js';
 import { appointmentInfo } from '../booking/booking.service.js';
+import { purgeRateLimits } from '../common/throttle.js';
 import { WorkflowService } from './workflow.service.js';
 
 const toDmy = (d: Date | null | undefined) => (d ? `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}` : '');
@@ -553,7 +554,8 @@ export class ApplicationsService {
       where: { status: 'SAVED', deletedAt: null, updatedAt: { lt: new Date(now - DRAFT_RETENTION_DAYS * day) } },
       data: { deletedAt: new Date() },
     });
-    return { reminded: reminders.length, deleted: expired.count };
+    const limits = await purgeRateLimits(this.prisma);
+    return { reminded: reminders.length, deleted: expired.count, rateLimitRowsPurged: limits.count };
   }
 }
 

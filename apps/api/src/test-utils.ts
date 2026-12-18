@@ -28,6 +28,11 @@ export function client(app: INestApplication) {
       await ensure();
       return agent.post(url).set('X-CSRF-Token', csrf).send(body ?? {});
     },
+    /** POST with extra request headers */
+    postWith: async (url: string, body: object, headers: Record<string, string>) => {
+      await ensure();
+      return agent.post(url).set('X-CSRF-Token', csrf).set(headers).send(body);
+    },
     del: async (url: string) => {
       await ensure();
       return agent.delete(url).set('X-CSRF-Token', csrf);

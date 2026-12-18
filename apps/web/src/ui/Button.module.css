@@ -46,9 +46,11 @@
   color: #fff;
 }
 /* For the blue hero: white button with key-blue text, and a white outline variant */
+/* Light button on the dark hero; tokens make it black with a white border in high contrast */
 .onDark {
-  background: #fff;
+  background: var(--white);
   color: var(--blue-key);
+  border-color: var(--blue-tint-border);
 }
 .onDark:hover {
   background: var(--blue-tint-soft);

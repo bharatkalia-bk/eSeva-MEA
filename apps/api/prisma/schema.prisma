@@ -649,3 +649,10 @@ model FileBlob {
   data       Bytes
   createdAt  DateTime @default(now())
 }
+
+/// Fixed-window request counters shared by all server instances (PRD §12 rate limits; DECISIONS.md D48)
+model RateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+}

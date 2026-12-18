@@ -1,5 +1,4 @@
 import { forwardRef, useRef, type InputHTMLAttributes, type ReactNode } from 'react';
-import { getCountries, getCountryCallingCode } from 'libphonenumber-js/min';
 import { PublicLayout } from '../../layout/Layouts';
 import { Icon } from '../../ui/Icon';
 import styles from './Auth.module.css';
@@ -39,16 +38,6 @@ export const ACCOUNT_BENEFITS = [
   'Upload documents once and track every step of your application',
   'Book your visit to the Mission at a time that suits you',
 ];
-
-const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
-
-/** All countries with dialling codes, sorted by name, for the mobile number country select. */
-export const DIAL_CODES = getCountries()
-  .map((iso) => ({ iso, name: regionNames?.of(iso) ?? iso, code: getCountryCallingCode(iso) }))
-  .sort((a, b) => a.name.localeCompare(b.name));
-
-/** Nationalities as uppercase country names (INDIA first). */
-export const NATIONALITIES = ['INDIA', ...DIAL_CODES.map((c) => c.name.toUpperCase()).filter((n) => n !== 'INDIA')];
 
 /**
  * Date field (PRD §7.2): type DD-MM-YYYY, or use the calendar button which opens the browser's date picker.

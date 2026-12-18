@@ -114,6 +114,8 @@ describe('booking (demo steps 23–24)', () => {
     expect(first.headers['content-disposition']).not.toContain('duplicate');
     const second = await ctx.applicant.web.get(`/api/v1/receipts/${appt.id}/download`);
     expect(second.headers['content-disposition']).toContain('-duplicate.pdf');
+    const audit = await prisma.auditLog.findMany({ where: { entityId: appt.id } });
+    expect(audit.map((a) => a.action).sort()).toEqual(['RECEIPT_DOWNLOADED', 'RECEIPT_DUPLICATE_DOWNLOADED']);
     expect(Buffer.from(second.body).subarray(0, 5).toString()).toBe('%PDF-');
     // Someone else cannot download it
     const stranger = await applicantWithProfile(app, prisma);

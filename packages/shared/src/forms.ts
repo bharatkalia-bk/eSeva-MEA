@@ -21,10 +21,10 @@ export type FormSectionDef = { id: string; title: string; prefillControl?: boole
 export type FormSchema = { sections: FormSectionDef[] };
 export type FormData = Record<string, string>;
 
-const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+const regionNames = /* @__PURE__ */ (() => (typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null))();
 
 /** Country names (English), sorted, India first – shared so web and API agree on valid values. */
-export const COUNTRY_NAMES: string[] = (() => {
+export const COUNTRY_NAMES: string[] = /* @__PURE__ */ (() => {
   const names = getCountries()
     .map((iso) => regionNames?.of(iso) ?? iso)
     .filter((n, i, a) => a.indexOf(n) === i)

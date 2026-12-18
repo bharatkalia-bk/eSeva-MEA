@@ -6,7 +6,8 @@ import { Captcha, ErrorSummary, fieldId, PasswordField, type CaptchaHandle } fro
 import { useApiForm } from '../../forms/useApiForm';
 import { Button } from '../../ui/Button';
 import { Checkbox, FormField, Input, Select } from '../../ui/FormField';
-import { ACCOUNT_BENEFITS, AuthShell, DateInput, DIAL_CODES, NATIONALITIES } from './AuthShell';
+import { DIAL_CODES, NATIONALITIES } from '../../forms/countries';
+import { ACCOUNT_BENEFITS, AuthShell, DateInput } from './AuthShell';
 import styles from './Auth.module.css';
 
 const LABELS: Record<string, string> = {
